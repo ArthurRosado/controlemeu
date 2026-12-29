@@ -49,3 +49,4 @@ O painel organiza informações pessoais, mas não consulta bancos nem confirma 
 - `README.md` — visão geral, regras dos dados iniciais e instruções de uso.
 
 
+*TUDO IMAGINÁRIO*
