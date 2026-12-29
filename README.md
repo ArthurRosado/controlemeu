@@ -1,38 +1,37 @@
-# Meu dinheiro — Painel financeiro
+# Controle Meu
 
-## Sobre
+Aplicativo web para organizar as finanças pessoais. Ele começa sem valores financeiros pré-preenchidos e monta o painel com as informações registradas pela pessoa.
 
-Aplicativo estático para organizar receitas, despesas, dívidas, serviços e metas financeiras. O painel não traz valores financeiros de exemplo: cada pessoa começa com os campos vazios e registra os próprios dados.
+## O que o programa faz
 
-## Personalização e recursos
-
-- Na configuração inicial, informe seu nome, objetivo principal, renda mensal e descrição e total dos gastos fixos e variáveis. Essas respostas criam lançamentos editáveis e alimentam o resumo e o plano mensal.
-- Cadastre receitas, despesas, dívidas, serviços e depósitos usando os botões de cada seção.
-- Defina nomes e valores para até dois objetivos na página **Metas**. Os depósitos e o progresso de cada objetivo são acompanhados separadamente.
-- Na página **Personalizar**, altere os nomes das abas, oculte as áreas que não usa e reorganize a navegação. **Início** e **Personalizar** permanecem disponíveis.
-- Monte o plano mensal com os valores e períodos que desejar.
-- Os resumos e gráficos são calculados a partir dos dados cadastrados; quando ainda não há dados, os valores ficam em branco.
-- Escolha entre tema claro e escuro.
+- **Configuração inicial:** pergunta o nome, o objetivo principal, a renda mensal e a descrição e o total dos gastos fixos e variáveis. A renda e os totais informados viram lançamentos que podem ser editados em **Movimentos**.
+- **Início:** mostra um resumo de receitas, despesas, saldo, dívidas e valores guardados, além de um gráfico e atalhos para as outras áreas.
+- **Movimentos:** registra entradas e saídas com data, descrição, tipo, categoria e valor. É possível editar e remover lançamentos.
+- **Dívidas:** acompanha valor inicial, quanto já foi pago, saldo restante, vencimento e status.
+- **Serviços:** registra atendimentos, valores, custos, deslocamento e status do pagamento. O painel calcula o valor recebido e o lucro dos serviços marcados como recebidos.
+- **Metas:** permite nomear e definir valores para dois objetivos. Os depósitos e o progresso de cada objetivo são acompanhados separadamente.
+- **Plano mensal:** organiza renda, despesas, dívidas e depósitos por período e calcula o saldo planejado.
+- **Personalizar:** permite renomear abas, ocultar as áreas que não usa e reorganizar a navegação. **Início** e **Personalizar** ficam sempre disponíveis.
+- **Aparência:** alterna entre os temas claro e escuro.
 
 ## Como usar
 
-1. Abra `index.html` em um navegador atualizado.
-2. Responda às perguntas iniciais e selecione **Começar**.
-3. Use a navegação lateral para abrir cada área e adicionar ou editar informações. Os lançamentos criados pelas respostas iniciais podem ser ajustados em **Movimentos**.
-4. Altere o nome e o valor dos objetivos diretamente em **Metas**.
-5. As alterações são salvas automaticamente no navegador.
+1. Abra o site pelo [GitHub Pages](https://arthurrosado.github.io/controlemeu/) ou abra `index.html` localmente em um navegador atualizado.
+2. Na primeira abertura, preencha a configuração inicial e selecione **Começar**.
+3. Use as abas para registrar ou editar seus dados.
+4. Personalize os nomes, a visibilidade e a ordem das abas na página **Personalizar**.
 
-## Armazenamento
+As alterações são salvas automaticamente no navegador.
 
-O nome, as metas e os dados financeiros ficam no `localStorage` do navegador, na chave `meuDinheiroPersonalizado`. O tema é guardado separadamente. Os dados não são sincronizados entre aparelhos e podem ser removidos ao limpar os dados do navegador. Use o mesmo navegador e dispositivo para reencontrar suas informações.
+## Armazenamento e privacidade
 
-## Tecnologias e arquivos
+O nome, os objetivos, as preferências de navegação e os dados financeiros ficam no armazenamento local do navegador (`localStorage`). O tema também é salvo localmente. O aplicativo não sincroniza informações entre navegadores ou aparelhos. Ao abrir o site em um celular, será necessário preencher os dados nesse navegador; os dados cadastrados no computador não aparecem automaticamente.
 
-O projeto não precisa de instalação de dependências ou servidor.
+## Tecnologias
 
-- `index.html` — estrutura e conteúdo do painel.
-- `styles.css` — aparência, responsividade e temas.
-- `app.js` — dados, cálculos, renderização e persistência local.
-- `README.md` — documentação e instruções de uso.
+O projeto é estático e não requer instalação de dependências.
 
-*TUDO IMAGINÁRIO*
+- `index.html` — estrutura e conteúdo das páginas.
+- `styles.css` — estilos, temas e layout responsivo.
+- `app.js` — navegação, personalização, cálculos e armazenamento local.
+- `README.md` — documentação do aplicativo.
