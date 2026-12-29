@@ -25,7 +25,55 @@ body {
   font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif
 }
 
-button,input,select {
+.welcome-screen[hidden] { display:none }
+.welcome-screen {
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  background:linear-gradient(145deg,#102b35,#1d5151)
+}
+.welcome-panel {
+  width:min(100%,560px);
+  max-height:calc(100vh - 32px);
+  overflow:auto;
+  padding:34px;
+  border-radius:20px;
+  background:var(--white);
+  box-shadow:0 20px 70px #06191f55
+}
+.welcome-panel .brandicon { margin-bottom:22px }
+.welcome-panel h1 { margin:0 0 8px; font-size:27px; letter-spacing:-.04em }
+.welcome-panel p { margin:0 0 18px; color:var(--muted) }
+.welcome-panel label { display:block; margin:12px 0 6px; font-weight:650 }
+.welcome-panel input,.welcome-panel textarea,.goal-input {
+  width:100%;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  color:var(--ink);
+  background:var(--white)
+}
+.welcome-panel textarea { resize:vertical }
+.setup-fields { display:grid; grid-template-columns:1fr 1fr; gap:0 14px }
+.setup-fields label,.setup-fields input,.setup-fields textarea { min-width:0 }
+.setup-fields label:nth-child(1),.setup-fields input:nth-child(2),
+.setup-fields label:nth-child(3),.setup-fields input:nth-child(4),
+.setup-fields label:nth-child(5),.setup-fields input:nth-child(6),
+.setup-fields label:nth-child(7),.setup-fields input:nth-child(8),
+.setup-fields label:nth-child(9),.setup-fields textarea:nth-child(10),
+.setup-fields label:nth-child(11),.setup-fields input:nth-child(12),
+.setup-fields label:nth-child(13),.setup-fields textarea:nth-child(14),
+.setup-fields label:nth-child(15),.setup-fields input:nth-child(16),
+.setup-fields label:nth-child(17),.setup-fields input:nth-child(18) { grid-column:1 / -1 }
+.welcome-panel .primary { width:100%; margin-top:14px }
+.app-locked { visibility:hidden }
+.goal-input { max-width:180px; margin-top:5px; font-weight:700 }
+.goal-input[type="text"] { display:block; max-width:260px; font-weight:600 }
+
+button,input,select,textarea {
   font:inherit
 }
 

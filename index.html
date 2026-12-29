@@ -4,11 +4,37 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>
-      Meu dinheiro — Painel 2027
+      Meu dinheiro — Painel financeiro
     </title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
+    <section class="welcome-screen" id="welcomeScreen" hidden aria-labelledby="welcomeTitle">
+      <div class="welcome-panel">
+        <div class="brandicon">$</div>
+        <h1 id="welcomeTitle">Vamos personalizar seu espaço</h1>
+        <p>Responda algumas perguntas para preparar seu painel. Você poderá editar os dados depois.</p>
+        <div class="setup-fields">
+          <label for="userName">Como você gostaria de ser chamado?</label>
+          <input id="userName" type="text" maxlength="60" autocomplete="given-name" placeholder="Seu nome" required>
+          <label for="goalName">Qual é seu principal objetivo?</label>
+          <input id="goalName" type="text" maxlength="60" placeholder="Ex.: quitar dívidas, viajar, guardar" required>
+          <label for="monthlyIncome">Quanto você recebe por mês?</label>
+          <input id="monthlyIncome" type="number" min="0" step="0.01" placeholder="Renda mensal" required>
+          <label for="fixedDetails">Quais são seus gastos fixos?</label>
+          <textarea id="fixedDetails" rows="2" placeholder="Ex.: aluguel, internet, mensalidade"></textarea>
+          <label for="fixedAmount">Total mensal dos gastos fixos</label>
+          <input id="fixedAmount" type="number" min="0" step="0.01" placeholder="Total fixo">
+          <label for="variableDetails">Quais são seus gastos variáveis?</label>
+          <textarea id="variableDetails" rows="2" placeholder="Ex.: mercado, transporte, lazer"></textarea>
+          <label for="variableAmount">Total mensal dos gastos variáveis</label>
+          <input id="variableAmount" type="number" min="0" step="0.01" placeholder="Total variável">
+          <label for="goalTarget">Quanto quer alcançar nesse objetivo? (opcional)</label>
+          <input id="goalTarget" type="number" min="0" step="0.01" placeholder="Valor da meta">
+        </div>
+        <button class="primary" id="startApp" type="button">Começar</button>
+      </div>
+    </section>
     <div class="shell">
       <aside class="side">
         <div class="brand">
@@ -74,7 +100,7 @@
                 ▦
               </span>
               <span class="navtext">
-                Plano 2027
+              Plano mensal
               </span>
             </button>
           </nav>
@@ -123,30 +149,30 @@
           <div class="heading">
             <div>
               <h1>
-                Oi! Vamos cuidar do seu dinheiro?
+                Oi, <span data-user-name>seu</span>! Vamos cuidar do seu dinheiro?
                 <span style="font-size:22px">
                   ✦
                 </span>
               </h1>
               <p>
-                Seu resumo financeiro de 2027, com os pés no chão e olho nos seus planos.
+                Seu resumo financeiro, montado com os valores que você registrar.
               </p>
             </div>
             <button class="year">
-              Janeiro — Dezembro 2027⌄
+              Seu planejamento
             </button>
           </div>
           <div class="welcome">
             <div>
               <strong>
-                Seu salário é a base do plano.
+                Este espaço começa em branco.
               </strong>
               <p>
-                Renda extra só entra na conta quando o pagamento cair. Assim, seu planejamento acompanha a vida real.
+                Adicione receitas, despesas, dívidas e metas para acompanhar sua realidade.
               </p>
             </div>
             <span class="tag">
-              Plano realista · 2027
+              Personalizável
             </span>
           </div>
           <div class="grid">
@@ -158,7 +184,7 @@
                 </span>
               </div>
               <div class="mval" id="metricSaldo">
-                R$ 0,00
+                —
               </div>
               <div class="meta">
                 Entradas menos gastos registrados
@@ -172,10 +198,10 @@
                 </span>
               </div>
               <div class="mval" id="metricRenda">
-                R$ 800,00
+                —
               </div>
               <div class="meta">
-                Salário previsto · dia 5
+                Some as entradas registradas
               </div>
             </div>
             <div class="card metric">
@@ -186,24 +212,24 @@
                 </span>
               </div>
               <div class="mval" id="metricDivida">
-                R$ 1.505,42
+                —
               </div>
               <div class="meta">
-                3 compromissos acompanhados
+                Dívidas adicionadas por você
               </div>
             </div>
             <div class="card metric">
               <div class="metrichead">
-                Reserva guardada
+                    <span id="metricGoalLabel">Objetivo guardado</span>
                 <span class="metricicon" style="background:#f4f1fd">
                   ▣
                 </span>
               </div>
               <div class="mval" id="metricReserva">
-                R$ 0,00
+                —
               </div>
               <div class="meta">
-                Meta de dezembro: R$ 5.000
+                Configure sua meta na página Metas
               </div>
             </div>
             <div class="card chartcard">
@@ -247,7 +273,7 @@
                     Rumo a zerar as dívidas
                   </h2>
                   <p>
-                    Meta: chegar a abril sem pendências
+                  Acompanhe seus pagamentos e saldos
                   </p>
                 </div>
                 <button class="subtlebtn" onclick="showPage('dividas')">
@@ -259,7 +285,7 @@
                   Saldo estimado em aberto
                 </small>
                 <b id="debtSummary">
-                  R$ 1.505,42
+                  —
                 </b>
               </div>
               <div id="debtBars">
@@ -272,7 +298,7 @@
                     Planos que são seus
                   </h2>
                   <p>
-                    Reserva e moto têm espaços separados
+                    Seus objetivos, com nomes e valores editáveis
                   </p>
                 </div>
                 <button class="subtlebtn" onclick="showPage('metas')">
@@ -285,10 +311,10 @@
                     <span class="goalicon">
                       🛟
                     </span>
-                    Reserva de segurança
+                    <span id="homeGoalName">Seu objetivo</span>
                   </div>
                   <p>
-                    Guardar para imprevistos e ter mais tranquilidade.
+                    Acompanhe o progresso do objetivo que escolheu.
                   </p>
                   <div class="bar">
                     <i id="reserveBar" style="width:0%">
@@ -296,10 +322,10 @@
                   </div>
                   <div class="goalfoot">
                     <span id="reservePct">
-                      0% concluído
+                      Defina uma meta
                     </span>
                     <span>
-                      R$ 5.000
+                      Configure na página Metas
                     </span>
                   </div>
                 </div>
@@ -308,10 +334,10 @@
                     <span class="goalicon" style="background:#fff4dc">
                       🏍
                     </span>
-                    Minha moto
+                    <span id="homeOtherGoalName">Outro objetivo</span>
                   </div>
                   <p>
-                    Um sonho futuro, planejado sem mexer na reserva.
+                    Defina outro objetivo se quiser acompanhar mais de um.
                   </p>
                   <div class="bar gold">
                     <i id="motoBar" style="width:0%">
@@ -319,10 +345,10 @@
                   </div>
                   <div class="goalfoot">
                     <span id="motoPct">
-                      0% concluído
+                      Defina uma meta
                     </span>
                     <span>
-                      R$ 20.000
+                      Configure na página Metas
                     </span>
                   </div>
                 </div>
@@ -362,7 +388,7 @@
                 Entradas registradas
               </small>
               <strong class="positive" id="movIn">
-                R$ 800,00
+                —
               </strong>
             </div>
             <div class="card simple">
@@ -370,7 +396,7 @@
                 Despesas registradas
               </small>
               <strong class="negative" id="movOut">
-                R$ 310,00
+                —
               </strong>
             </div>
             <div class="card simple">
@@ -378,7 +404,7 @@
                 Disponível após lançamentos
               </small>
               <strong id="movBalance">
-                R$ 490,00
+                —
               </strong>
             </div>
           </div>
@@ -419,7 +445,7 @@
               </table>
             </div>
             <div class="callout">
-              A alimentação recebida e a ajuda com transporte não foram somadas como dinheiro. O limite de R$ 50 para pequenos gastos é uma referência, não uma despesa automática.
+              Registre cada valor de acordo com sua realidade. Os totais são calculados a partir dos lançamentos acima.
             </div>
           </div>
         </section>
@@ -438,7 +464,7 @@
                 Valor inicial informado
               </small>
               <strong>
-                R$ 1.505,42
+                —
               </strong>
             </div>
             <div class="card simple">
@@ -446,7 +472,7 @@
                 Já pago por você
               </small>
               <strong class="positive" id="paidDebt">
-                R$ 0,00
+                —
               </strong>
             </div>
             <div class="card simple">
@@ -454,7 +480,7 @@
                 Saldo restante
               </small>
               <strong class="negative" id="remainingDebt">
-                R$ 1.505,42
+                —
               </strong>
             </div>
           </div>
@@ -498,7 +524,7 @@
               </table>
             </div>
             <div class="callout">
-              Os R$ 805,42 do Nubank são o total estimado para vários meses; as faturas de janeiro e fevereiro já estão dentro dele. O vencimento fica em branco porque a distribuição completa não foi informada. As quatro parcelas da placa começam com meses sugeridos e editáveis. Confirme datas e valores antes de atualizar os pagamentos.
+              Adicione suas dívidas e atualize os valores pagos para acompanhar o saldo restante.
             </div>
           </div>
         </section>
@@ -525,7 +551,7 @@
                 Recebido
               </small>
               <strong class="positive" id="serviceReceived">
-                R$ 0,00
+                —
               </strong>
             </div>
             <div class="card simple">
@@ -533,7 +559,7 @@
                 Lucro líquido recebido
               </small>
               <strong id="serviceProfit">
-                R$ 0,00
+                —
               </strong>
             </div>
           </div>
@@ -583,7 +609,7 @@
               </table>
             </div>
             <div class="callout">
-              Referência: cerca de R$ 100 por serviço, sem garantia de novos clientes. O atendimento de dezembro de 2026 não foi lançado como receita de 2027; registre o valor quando efetivamente receber.
+              Cadastre seus atendimentos e marque como recebido quando o pagamento cair.
             </div>
           </div>
         </section>
@@ -600,14 +626,14 @@
             <div class="cardtitle">
               <div>
                 <h2>
-                  Reserva financeira
+                  <span id="primaryGoalHeading">Seu objetivo</span>
                 </h2>
                 <p>
-                  Dinheiro para segurança e imprevistos
+                  Nome e valor definidos por você
                 </p>
               </div>
               <span class="badge">
-                Meta · dez/2027
+                Meta personalizada
               </span>
             </div>
             <div class="simplecards" style="margin:0">
@@ -616,7 +642,8 @@
                   Objetivo
                 </small>
                 <strong style="display:block;margin-top:5px">
-                  R$ 5.000,00
+                  <input id="reserveName" class="goal-input" type="text" maxlength="60" aria-label="Nome do objetivo principal" placeholder="Nome do objetivo">
+                  <input id="reserveGoal" class="goal-input" type="number" min="0" step="0.01" value="" aria-label="Valor do objetivo principal" placeholder="Defina um valor">
                 </strong>
               </div>
               <div>
@@ -624,7 +651,7 @@
                   Guardado
                 </small>
                 <strong style="display:block;margin-top:5px" id="goalSaved">
-                  R$ 0,00
+                —
                 </strong>
               </div>
               <div>
@@ -632,7 +659,7 @@
                   Ainda falta
                 </small>
                 <strong style="display:block;margin-top:5px" id="goalLeft">
-                  R$ 5.000,00
+                  —
                 </strong>
               </div>
             </div>
@@ -642,7 +669,7 @@
                   Progresso
                 </span>
                 <b id="goalPercent">
-                  0%
+                  —
                 </b>
               </div>
               <div class="bar" style="height:9px">
@@ -651,11 +678,11 @@
               </div>
             </div>
             <div class="callout">
-              Para chegar a R$ 5.000 partindo do zero ao longo de 12 meses, a média seria cerca de R$ 416,67 por mês. Com o salário e despesas informados, isso exige renda extra efetivamente recebida, redução de gastos ou mais tempo. Registre somente depósitos feitos.
+              Edite o nome e o valor da meta. O progresso considera os depósitos registrados para este objetivo.
             </div>
             <div style="margin-top:12px">
               <button class="primary" onclick="addRow('savings')">
-                ＋ Registrar depósito na reserva
+                ＋ Registrar depósito neste objetivo
               </button>
             </div>
           </div>
@@ -663,14 +690,14 @@
             <div class="cardtitle">
               <div>
                 <h2>
-                  Plano da moto
+                  <span id="secondaryGoalHeading">Outro objetivo</span>
                 </h2>
                 <p>
-                  Meta separada: aproximadamente R$ 20.000
+                  Edite o nome e o valor deste objetivo
                 </p>
               </div>
               <span class="badge" style="background:#fff5df;color:#8d6b2b">
-                Depois das dívidas e da reserva
+                Meta acompanhada separadamente
               </span>
             </div>
             <div class="simplecards" style="margin-bottom:0">
@@ -679,15 +706,16 @@
                   Valor desejado
                 </small>
                 <strong style="display:block;margin-top:5px">
-                  R$ 20.000,00
+                  <input id="motoName" class="goal-input" type="text" maxlength="60" aria-label="Nome do segundo objetivo" placeholder="Nome do objetivo">
+                  <input id="motoGoal" class="goal-input" type="number" min="0" step="0.01" value="" aria-label="Valor do segundo objetivo" placeholder="Defina um valor">
                 </strong>
               </div>
               <div>
                 <small class="muted">
-                  Guardado para a moto
+                  Valor acumulado
                 </small>
                 <strong style="display:block;margin-top:5px" id="motoSaved">
-                  R$ 0,00
+                  —
                 </strong>
               </div>
               <div>
@@ -695,7 +723,7 @@
                   Falta para a meta
                 </small>
                 <strong style="display:block;margin-top:5px" id="motoLeft">
-                  R$ 20.000,00
+                  —
                 </strong>
               </div>
             </div>
@@ -705,7 +733,7 @@
                   Progresso
                 </span>
                 <b id="motoPercent">
-                  0%
+                  —
                 </b>
               </div>
               <div class="bar gold" style="height:9px">
@@ -714,10 +742,10 @@
               </div>
             </div>
             <button class="primary" style="background:#b88d39" onclick="addRow('moto')">
-              ＋ Registrar valor para a moto
+              ＋ Registrar depósito neste objetivo
             </button>
             <div class="callout">
-              A reserva de emergência e a meta da moto são acompanhadas separadamente.
+              Acompanhe os depósitos para este objetivo separadamente do principal.
             </div>
           </div>
           <div class="card" style="margin-top:15px">
@@ -755,10 +783,10 @@
         <section class="section" id="page-plano">
           <div class="pageintro">
             <h1>
-              Plano mensal · 2027
+              Plano mensal
             </h1>
             <p>
-              Previsão inicial com o que você já sabe. Edite quando os valores reais chegarem.
+              Monte sua previsão com receitas, despesas, dívidas e depósitos escolhidos por você.
             </p>
           </div>
           <div class="card">
@@ -790,7 +818,7 @@
                       Dívidas previstas
                     </th>
                     <th>
-                      Reserva depositada
+                      <span id="planGoalLabel">Valor destinado ao objetivo principal</span>
                     </th>
                     <th>
                       Saldo planejado*
@@ -802,7 +830,7 @@
               </table>
             </div>
             <div class="callout">
-              *Estimativa simples: salário + renda extra registrada − despesas base informadas − dívidas previstas − depósitos da reserva. Não inclui transporte, pois o custo ainda não foi informado. Janeiro parte dos valores informados; meses futuros são editáveis e não assumem renda de freelances.
+              O saldo planejado é calculado com os valores preenchidos em cada linha.
             </div>
           </div>
         </section>

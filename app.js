@@ -36,42 +36,31 @@ themeButton.addEventListener('click', () => {
   applyTheme(nextTheme);
 });
 
-// Dados iniciais do planejamento de 2027
+// O painel começa vazio; cada pessoa registra seus próprios dados.
 const initialData = {
-  movements: [
-    { date: '2027-01-05', description: 'Salário líquido', type: 'Entrada', category: 'Salário', amount: 800 },
-    { date: '2027-01-01', description: 'Faculdade', type: 'Saída', category: 'Fixa', amount: 250 },
-    { date: '2027-01-01', description: 'Academia', type: 'Saída', category: 'Fixa', amount: 60 }
-  ],
-  debts: [
-    { name: 'Itaú · fatura janeiro', initial: 300, paid: 0, due: '2027-01-08', status: 'Pendente' },
-    { name: 'Nubank · total informado (estimado)', initial: 805.42, paid: 0, due: '', status: 'Pendente' },
-    { name: 'Placa de vídeo · parcela 3/6', initial: 100, paid: 0, due: '2027-01-15', status: 'Pendente' },
-    { name: 'Placa de vídeo · parcela 4/6', initial: 100, paid: 0, due: '2027-02-15', status: 'Pendente' },
-    { name: 'Placa de vídeo · parcela 5/6', initial: 100, paid: 0, due: '2027-03-15', status: 'Pendente' },
-    { name: 'Placa de vídeo · parcela 6/6', initial: 100, paid: 0, due: '2027-04-15', status: 'Pendente' }
-  ],
+  name: '',
+  setupComplete: false,
+  profile: {},
+  goals: { reserve: 0, moto: 0, reserveName: '', motoName: '' },
+  movements: [],
+  debts: [],
   services: [],
   savings: [],
   moto: [],
-  months: [
-    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-  ].map((month, index) => ({
-    month,
-    salary: 800,
-    extra: 0,
-    expenses: 310,
-    debt: index === 0 ? 850.42 : index === 1 ? 250 : index === 2 ? 200 : index === 3 ? 100 : 0,
-    saved: 0
-  }))
+  months: []
 };
 
 let state;
 
 try {
-  const savedState = localStorage.getItem('meuDinheiro2027');
+  const savedState = localStorage.getItem('meuDinheiroPersonalizado');
   state = savedState ? JSON.parse(savedState) : structuredClone(initialData);
+  state.goals ||= { reserve: 0, moto: 0, reserveName: '', motoName: '' };
+  state.goals.reserveName ||= '';
+  state.goals.motoName ||= '';
+  state.name ||= '';
+  state.profile ||= {};
+  state.setupComplete ||= false;
 } catch (error) {
   state = structuredClone(initialData);
 }
@@ -158,8 +147,8 @@ function render() {
   document.getElementById('serviceRows').innerHTML = serviceRows;
 
   const deposits = [
-    ...state.savings.map((item, index) => ({ ...item, bucket: 'Reserva', arrayName: 'savings', index })),
-    ...state.moto.map((item, index) => ({ ...item, bucket: 'Moto', arrayName: 'moto', index }))
+    ...state.savings.map((item, index) => ({ ...item, bucket: state.goals.reserveName || 'Objetivo 1', arrayName: 'savings', index })),
+    ...state.moto.map((item, index) => ({ ...item, bucket: state.goals.motoName || 'Objetivo 2', arrayName: 'moto', index }))
   ];
   const depositRows = deposits.map((item) => `
     <tr>
@@ -226,7 +215,7 @@ function saveState() {
   }
 
   try {
-    localStorage.setItem('meuDinheiro2027', JSON.stringify(state));
+    localStorage.setItem('meuDinheiroPersonalizado', JSON.stringify(state));
   } catch (error) {
     if (badge) badge.textContent = 'Não foi possível salvar';
   }
@@ -242,22 +231,22 @@ function saveState() {
 // Botões para adicionar e remover linhas
 function addRow(listName) {
   if (listName === 'movements') {
-    state.movements.push({ date: '2027-01-05', description: '', type: 'Saída', category: 'Variável', amount: 0 });
+    state.movements.push({ date: new Date().toISOString().slice(0, 10), description: '', type: 'Saída', category: '', amount: '' });
   }
   if (listName === 'debts') {
-    state.debts.push({ name: 'Nova dívida', initial: 0, paid: 0, due: '2027-01-31', status: 'Pendente' });
+    state.debts.push({ name: '', initial: '', paid: '', due: '', status: 'Pendente' });
   }
   if (listName === 'services') {
-    state.services.push({ date: '2027-01-01', client: '', work: '', amount: 100, cost: 0, travel: 0, status: 'Pendente' });
+    state.services.push({ date: new Date().toISOString().slice(0, 10), client: '', work: '', amount: '', cost: '', travel: '', status: 'Pendente' });
   }
   if (listName === 'savings') {
-    state.savings.push({ date: '2027-01-05', note: '', amount: 0 });
+    state.savings.push({ date: new Date().toISOString().slice(0, 10), note: '', amount: '' });
   }
   if (listName === 'moto') {
-    state.moto.push({ date: '2027-01-05', note: '', amount: 0 });
+    state.moto.push({ date: new Date().toISOString().slice(0, 10), note: '', amount: '' });
   }
   if (listName === 'months') {
-    state.months.push({ month: 'Novo mês', salary: 800, extra: 0, expenses: 310, debt: 0, saved: 0 });
+    state.months.push({ month: '', salary: '', extra: '', expenses: '', debt: '', saved: '' });
   }
 
   saveState();
@@ -292,36 +281,51 @@ function updateDashboard() {
     document.getElementById(id).textContent = value;
   };
 
-  setText('metricSaldo', brl(income - expenses));
-  setText('metricRenda', brl(income));
-  setText('metricDivida', brl(debt));
-  setText('metricReserva', brl(reserve));
-  setText('debtSummary', brl(debt));
-  setText('paidDebt', brl(paidDebt));
-  setText('remainingDebt', brl(debt));
-  setText('movIn', brl(income));
-  setText('movOut', brl(expenses));
-  setText('movBalance', brl(income - expenses));
-  setText('serviceCount', state.services.length);
-  setText('serviceReceived', brl(receivedServices));
-  setText('serviceProfit', brl(serviceProfit));
-  setText('goalSaved', brl(reserve));
-  setText('goalLeft', brl(Math.max(0, 5000 - reserve)));
-  setText('motoSaved', brl(moto));
-  setText('motoLeft', brl(Math.max(0, 20000 - moto)));
+  const hasMovements = state.movements.length > 0;
+  const hasDebts = state.debts.length > 0;
+  const hasSavings = state.savings.length > 0;
+  const hasMoto = state.moto.length > 0;
+  const hasServices = state.services.length > 0;
+  setText('metricSaldo', hasMovements ? brl(income - expenses) : '—');
+  setText('metricRenda', hasMovements ? brl(income) : '—');
+  setText('metricDivida', hasDebts ? brl(debt) : '—');
+  setText('metricReserva', hasSavings ? brl(reserve) : '—');
+  setText('debtSummary', hasDebts ? brl(debt) : '—');
+  setText('paidDebt', hasDebts ? brl(paidDebt) : '—');
+  setText('remainingDebt', hasDebts ? brl(debt) : '—');
+  setText('movIn', hasMovements ? brl(income) : '—');
+  setText('movOut', hasMovements ? brl(expenses) : '—');
+  setText('movBalance', hasMovements ? brl(income - expenses) : '—');
+  setText('serviceCount', state.services.length || '—');
+  setText('serviceReceived', hasServices ? brl(receivedServices) : '—');
+  setText('serviceProfit', hasServices ? brl(serviceProfit) : '—');
+  setText('goalSaved', hasSavings ? brl(reserve) : '—');
+  setText('goalLeft', Number(state.goals.reserve) ? brl(Math.max(0, Number(state.goals.reserve) - reserve)) : '—');
+  setText('motoSaved', hasMoto ? brl(moto) : '—');
+  setText('motoLeft', Number(state.goals.moto) ? brl(Math.max(0, Number(state.goals.moto) - moto)) : '—');
+  document.getElementById('reserveGoal').value = Number(state.goals.reserve) || '';
+  document.getElementById('motoGoal').value = Number(state.goals.moto) || '';
+  document.getElementById('reserveName').value = state.goals.reserveName || '';
+  document.getElementById('motoName').value = state.goals.motoName || '';
+  setText('homeGoalName', state.goals.reserveName || 'Seu objetivo');
+  setText('homeOtherGoalName', state.goals.motoName || 'Outro objetivo');
+  setText('primaryGoalHeading', state.goals.reserveName || 'Seu objetivo');
+  setText('secondaryGoalHeading', state.goals.motoName || 'Outro objetivo');
+  setText('metricGoalLabel', state.goals.reserveName ? `${state.goals.reserveName} guardado` : 'Objetivo guardado');
+  setText('planGoalLabel', state.goals.reserveName ? `${state.goals.reserveName} depositado` : 'Valor destinado ao objetivo principal');
 
-  const reservePercent = Math.min(100, reserve / 50);
-  const motoPercent = Math.min(100, moto / 200);
+  const reservePercent = Number(state.goals.reserve) ? Math.min(100, 100 * reserve / Number(state.goals.reserve)) : 0;
+  const motoPercent = Number(state.goals.moto) ? Math.min(100, 100 * moto / Number(state.goals.moto)) : 0;
   ['reserveBar', 'goalProgress'].forEach((id) => {
     document.getElementById(id).style.width = `${reservePercent}%`;
   });
   ['motoBar', 'motoProgress'].forEach((id) => {
     document.getElementById(id).style.width = `${motoPercent}%`;
   });
-  setText('reservePct', `${Math.round(reservePercent)}% concluído`);
-  setText('motoPct', `${Math.round(motoPercent)}% concluído`);
-  setText('goalPercent', `${Math.round(reservePercent)}%`);
-  setText('motoPercent', `${Math.round(motoPercent)}%`);
+  setText('reservePct', Number(state.goals.reserve) ? `${Math.round(reservePercent)}% concluído` : 'Defina uma meta');
+  setText('motoPct', Number(state.goals.moto) ? `${Math.round(motoPercent)}% concluído` : 'Defina uma meta');
+  setText('goalPercent', Number(state.goals.reserve) ? `${Math.round(reservePercent)}%` : '—');
+  setText('motoPercent', Number(state.goals.moto) ? `${Math.round(motoPercent)}%` : '—');
 
   const debtBars = state.debts.map((item) => {
     const remaining = Math.max(0, (Number(item.initial) || 0) - (Number(item.paid) || 0));
@@ -346,6 +350,10 @@ function updateDashboard() {
   `).join('');
   document.getElementById('recent').innerHTML = recentMovements;
 
+  const name = state.name.trim();
+  document.querySelectorAll('[data-user-name]').forEach((element) => { element.textContent = name || 'seu'; });
+  const avatar = document.querySelector('.avatar');
+  if (avatar) avatar.textContent = name ? name.charAt(0).toLocaleUpperCase('pt-BR') : '•';
   drawChart();
 }
 
@@ -353,8 +361,12 @@ function drawChart() {
   const width = 700;
   const height = 190;
   const padding = 26;
-  const maxValue = 1000;
   const months = state.months.slice(0, 12);
+  if (!months.length) {
+    document.getElementById('chart').innerHTML = '<div class="empty">Adicione meses no plano para ver seu gráfico.</div>';
+    return;
+  }
+  const maxValue = Math.max(1, ...months.flatMap((month) => [Number(month.salary) || 0, Number(month.extra) || 0, Number(month.expenses) || 0, Number(month.debt) || 0, Number(month.saved) || 0]));
   const stepX = (width - 2 * padding) / 11;
   const yPosition = (value) => height - padding - (Math.max(0, value) / maxValue) * (height - 2 * padding);
 
@@ -365,10 +377,13 @@ function drawChart() {
   const labels = months.map((month, index) => `
     <text x="${padding + index * stepX}" y="${height - 3}" text-anchor="middle" fill="#94a3a8" font-size="9">${escapeHtml(month.month.slice(0, 3))}</text>
   `).join('');
-  const grid = [0, 250, 500, 750, 1000].map((value) => `
+  const grid = [0, 0.25, 0.5, 0.75, 1].map((fraction) => {
+    const value = maxValue * fraction;
+    return `
     <line x1="${padding}" y1="${yPosition(value)}" x2="${width - padding}" y2="${yPosition(value)}" stroke="#edf2f2"/>
-    <text x="0" y="${yPosition(value) + 3}" fill="#9aa8ad" font-size="8">${value === 0 ? '0' : `${value / 1000}k`}</text>
-  `).join('');
+    <text x="0" y="${yPosition(value) + 3}" fill="#9aa8ad" font-size="8">${brl(value)}</text>
+  `;
+  }).join('');
 
   document.getElementById('chart').innerHTML = `
     <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
@@ -395,7 +410,7 @@ function showPage(name) {
     dividas: 'Dívidas',
     servicos: 'Serviços',
     metas: 'Metas',
-    plano: 'Plano 2027'
+    plano: 'Plano mensal'
   };
   document.getElementById('crumb').textContent = pageNames[name];
   window.scrollTo(0, 0);
@@ -404,5 +419,94 @@ function showPage(name) {
 document.querySelectorAll('.nav button').forEach((button) => {
   button.addEventListener('click', () => showPage(button.dataset.page));
 });
+
+[
+  ['reserveGoal', 'reserve'],
+  ['motoGoal', 'moto'],
+  ['reserveName', 'reserveName'],
+  ['motoName', 'motoName']
+].forEach(([id, key]) => {
+  document.getElementById(id).addEventListener('change', (event) => {
+    state.goals[key] = id.endsWith('Name')
+      ? event.target.value.trim()
+      : Number(event.target.value) || 0;
+    saveState();
+  });
+});
+
+const welcomeScreen = document.getElementById('welcomeScreen');
+const nameInput = document.getElementById('userName');
+const todayISO = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+};
+function openDashboard() {
+  const name = nameInput.value.trim();
+  const goalName = document.getElementById('goalName').value.trim();
+  const incomeValue = document.getElementById('monthlyIncome').value;
+  if (!name || !goalName || incomeValue === '') {
+    if (!name) nameInput.focus();
+    else if (!goalName) document.getElementById('goalName').focus();
+    else document.getElementById('monthlyIncome').focus();
+    return;
+  }
+
+  const fixedAmount = document.getElementById('fixedAmount').value;
+  const variableAmount = document.getElementById('variableAmount').value;
+  const fixedDetails = document.getElementById('fixedDetails').value.trim();
+  const variableDetails = document.getElementById('variableDetails').value.trim();
+  const date = todayISO();
+  const setupMovements = [];
+
+  if (incomeValue !== '') {
+    setupMovements.push({ date, description: 'Renda mensal informada', type: 'Entrada', category: 'Renda', amount: Number(incomeValue) || 0 });
+  }
+  if (fixedAmount !== '') {
+    setupMovements.push({ date, description: fixedDetails || 'Gastos fixos informados', type: 'Saída', category: 'Fixa', amount: Number(fixedAmount) || 0 });
+  }
+  if (variableAmount !== '') {
+    setupMovements.push({ date, description: variableDetails || 'Gastos variáveis informados', type: 'Saída', category: 'Variável', amount: Number(variableAmount) || 0 });
+  }
+
+  state.setupComplete = true;
+  state.profile = {
+    monthlyIncome: incomeValue === '' ? null : Number(incomeValue) || 0,
+    fixedDetails,
+    fixedAmount: fixedAmount === '' ? null : Number(fixedAmount) || 0,
+    variableDetails,
+    variableAmount: variableAmount === '' ? null : Number(variableAmount) || 0
+  };
+  state.movements.push(...setupMovements);
+  state.name = name;
+  state.goals.reserveName = goalName;
+  state.goals.reserve = Number(document.getElementById('goalTarget').value) || 0;
+  if (state.months.length === 0 && (incomeValue !== '' || fixedAmount !== '' || variableAmount !== '')) {
+    state.months.push({
+      month: 'Mês atual',
+      salary: incomeValue === '' ? 0 : Number(incomeValue) || 0,
+      extra: 0,
+      expenses: (Number(fixedAmount) || 0) + (Number(variableAmount) || 0),
+      debt: 0,
+      saved: 0
+    });
+  }
+  saveState();
+  welcomeScreen.hidden = true;
+  document.querySelector('.shell').classList.remove('app-locked');
+}
+document.getElementById('startApp').addEventListener('click', openDashboard);
+document.querySelectorAll('#welcomeScreen input').forEach((input) => {
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && input.type !== 'number') openDashboard();
+  });
+});
+if (!state.setupComplete) {
+  welcomeScreen.hidden = false;
+  document.querySelector('.shell').classList.add('app-locked');
+  nameInput.value = state.name || '';
+} else {
+  nameInput.value = state.name;
+  document.getElementById('goalName').value = state.goals.reserveName || '';
+}
 
 render();
