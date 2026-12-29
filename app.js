@@ -36,6 +36,16 @@ themeButton.addEventListener('click', () => {
   applyTheme(nextTheme);
 });
 
+const NAV_ITEMS = [
+  { id: 'inicio', title: 'Início', icon: '◫', pinned: true },
+  { id: 'movimentos', title: 'Movimentos', icon: '⇄' },
+  { id: 'dividas', title: 'Dívidas', icon: '◉' },
+  { id: 'servicos', title: 'Serviços', icon: '⌘' },
+  { id: 'metas', title: 'Metas', icon: '⚑' },
+  { id: 'plano', title: 'Plano mensal', icon: '▦' },
+  { id: 'personalizar', title: 'Personalizar', icon: '⚙', pinned: true }
+];
+
 // O painel começa vazio; cada pessoa registra seus próprios dados.
 const initialData = {
   name: '',
@@ -47,7 +57,8 @@ const initialData = {
   services: [],
   savings: [],
   moto: [],
-  months: []
+  months: [],
+  navigation: { labels: {}, hidden: {}, order: NAV_ITEMS.map((item) => item.id) }
 };
 
 let state;
@@ -61,6 +72,12 @@ try {
   state.name ||= '';
   state.profile ||= {};
   state.setupComplete ||= false;
+  state.navigation ||= { labels: {}, hidden: {}, order: [] };
+  state.navigation.labels ||= {};
+  state.navigation.hidden ||= {};
+  const currentOrder = Array.isArray(state.navigation.order) ? state.navigation.order : [];
+  state.navigation.order = [...new Set([...currentOrder, ...NAV_ITEMS.map((item) => item.id)])]
+    .filter((id) => NAV_ITEMS.some((item) => item.id === id));
 } catch (error) {
   state = structuredClone(initialData);
 }
@@ -180,6 +197,65 @@ function render() {
 
   bindInputs();
   updateDashboard();
+  renderNavigation();
+  renderTabSettings();
+}
+
+function navigationTitle(item) {
+  return state.navigation.labels[item.id]?.trim() || item.title;
+}
+
+function renderNavigation() {
+  const nav = document.getElementById('nav');
+  const activePage = document.querySelector('.section.active')?.id.replace('page-', '');
+  const items = state.navigation.order
+    .map((id) => NAV_ITEMS.find((item) => item.id === id))
+    .filter((item) => item && (item.pinned || !state.navigation.hidden[item.id]));
+
+  nav.innerHTML = items.map((item) => `
+    <button class="${item.id === activePage ? 'active' : ''}" data-page="${item.id}" type="button">
+      <span class="ico">${item.icon}</span>
+      <span class="navtext">${escapeHtml(navigationTitle(item))}</span>
+    </button>
+  `).join('');
+  document.querySelectorAll('[data-tab-heading]').forEach((heading) => {
+    const item = NAV_ITEMS.find((entry) => entry.id === heading.dataset.tabHeading);
+    if (item) heading.textContent = navigationTitle(item);
+  });
+}
+
+function renderTabSettings() {
+  const container = document.getElementById('tabSettings');
+  if (!container) return;
+  const items = state.navigation.order
+    .map((id) => NAV_ITEMS.find((item) => item.id === id))
+    .filter(Boolean);
+
+  container.innerHTML = items.map((item, index) => `
+    <div class="tab-setting-row">
+      <div class="tab-setting-name">
+        <label for="tab-title-${item.id}">Nome da aba</label>
+        <input id="tab-title-${item.id}" type="text" maxlength="40" value="${escapeHtml(navigationTitle(item))}" data-tab-title="${item.id}">
+      </div>
+      <label class="tab-setting-visible">
+        <input type="checkbox" data-tab-visible="${item.id}" ${item.pinned || !state.navigation.hidden[item.id] ? 'checked' : ''} ${item.pinned ? 'disabled' : ''}>
+        Mostrar
+      </label>
+      <div class="tab-setting-order">
+        <button type="button" data-move-tab="${item.id}" data-direction="-1" aria-label="Mover ${escapeHtml(navigationTitle(item))} para cima" ${index === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" data-move-tab="${item.id}" data-direction="1" aria-label="Mover ${escapeHtml(navigationTitle(item))} para baixo" ${index === items.length - 1 ? 'disabled' : ''}>↓</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function moveTab(id, direction) {
+  const from = state.navigation.order.indexOf(id);
+  const to = from + direction;
+  if (from < 0 || to < 0 || to >= state.navigation.order.length) return;
+  const [item] = state.navigation.order.splice(from, 1);
+  state.navigation.order.splice(to, 0, item);
+  saveState();
 }
 
 // Salva edições de qualquer tabela
@@ -398,26 +474,45 @@ function drawChart() {
 
 // Navegação entre as áreas
 function showPage(name) {
+  if (!document.getElementById(`page-${name}`)) return;
   document.querySelectorAll('.section').forEach((section) => section.classList.remove('active'));
   document.getElementById(`page-${name}`).classList.add('active');
   document.querySelectorAll('.nav button').forEach((button) => {
     button.classList.toggle('active', button.dataset.page === name);
   });
 
-  const pageNames = {
-    inicio: 'Início',
-    movimentos: 'Movimentos',
-    dividas: 'Dívidas',
-    servicos: 'Serviços',
-    metas: 'Metas',
-    plano: 'Plano mensal'
-  };
-  document.getElementById('crumb').textContent = pageNames[name];
+  const item = NAV_ITEMS.find((entry) => entry.id === name);
+  document.getElementById('crumb').textContent = item ? navigationTitle(item) : 'Início';
   window.scrollTo(0, 0);
 }
 
-document.querySelectorAll('.nav button').forEach((button) => {
-  button.addEventListener('click', () => showPage(button.dataset.page));
+document.getElementById('nav').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-page]');
+  if (button) showPage(button.dataset.page);
+});
+
+document.getElementById('tabSettings').addEventListener('change', (event) => {
+  const titleInput = event.target.closest('[data-tab-title]');
+  if (titleInput) {
+    const { tabTitle: id } = titleInput.dataset;
+    const value = titleInput.value.trim();
+    state.navigation.labels[id] = value === NAV_ITEMS.find((item) => item.id === id)?.title ? '' : value;
+    if (state.navigation.labels[id] === '') delete state.navigation.labels[id];
+    saveState();
+    return;
+  }
+
+  const visibilityInput = event.target.closest('[data-tab-visible]');
+  if (visibilityInput) {
+    const id = visibilityInput.dataset.tabVisible;
+    state.navigation.hidden[id] = !visibilityInput.checked;
+    saveState();
+  }
+});
+
+document.getElementById('tabSettings').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-move-tab]');
+  if (button) moveTab(button.dataset.moveTab, Number(button.dataset.direction));
 });
 
 [

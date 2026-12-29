@@ -9,6 +9,7 @@ Aplicativo estático para organizar receitas, despesas, dívidas, serviços e me
 - Na configuração inicial, informe seu nome, objetivo principal, renda mensal e descrição e total dos gastos fixos e variáveis. Essas respostas criam lançamentos editáveis e alimentam o resumo e o plano mensal.
 - Cadastre receitas, despesas, dívidas, serviços e depósitos usando os botões de cada seção.
 - Defina nomes e valores para até dois objetivos na página **Metas**. Os depósitos e o progresso de cada objetivo são acompanhados separadamente.
+- Na página **Personalizar**, altere os nomes das abas, oculte as áreas que não usa e reorganize a navegação. **Início** e **Personalizar** permanecem disponíveis.
 - Monte o plano mensal com os valores e períodos que desejar.
 - Os resumos e gráficos são calculados a partir dos dados cadastrados; quando ainda não há dados, os valores ficam em branco.
 - Escolha entre tema claro e escuro.
