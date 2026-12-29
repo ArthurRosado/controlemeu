@@ -1,0 +1,815 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>
+      Meu dinheiro — Painel 2027
+    </title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="side">
+        <div class="brand">
+          <div class="brandicon">
+            $
+          </div>
+          <div class="brandtext">
+            <strong>
+              Meu dinheiro
+            </strong>
+            <small>
+              meu plano, minhas escolhas
+            </small>
+          </div>
+        </div>
+        <div>
+          <div class="navlabel">
+            Visão geral
+          </div>
+          <nav class="nav" id="nav">
+            <button class="active" data-page="inicio">
+              <span class="ico">
+                ◫
+              </span>
+              <span class="navtext">
+                Início
+              </span>
+            </button>
+            <button data-page="movimentos">
+              <span class="ico">
+                ⇄
+              </span>
+              <span class="navtext">
+                Movimentos
+              </span>
+            </button>
+            <button data-page="dividas">
+              <span class="ico">
+                ◉
+              </span>
+              <span class="navtext">
+                Dívidas
+              </span>
+            </button>
+            <button data-page="servicos">
+              <span class="ico">
+                ⌘
+              </span>
+              <span class="navtext">
+                Serviços
+              </span>
+            </button>
+            <button data-page="metas">
+              <span class="ico">
+                ⚑
+              </span>
+              <span class="navtext">
+                Metas
+              </span>
+            </button>
+            <button data-page="plano">
+              <span class="ico">
+                ▦
+              </span>
+              <span class="navtext">
+                Plano 2027
+              </span>
+            </button>
+          </nav>
+        </div>
+        <div class="sidefoot">
+          <b>
+            Um passo de cada vez 🌱
+          </b>
+          <p>
+            Pequenas escolhas de hoje ajudam a cuidar dos seus planos de amanhã.
+          </p>
+        </div>
+      </aside>
+      <main class="main">
+        <div class="top">
+          <div class="crumb">
+            Meu dinheiro
+            <span style="color:#b3c0c4">
+              /
+            </span>
+            <span id="crumb">
+              Início
+            </span>
+          </div>
+          <div class="topright">
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ativar modo escuro">
+              <span class="theme-icon" aria-hidden="true">
+                ☾
+              </span>
+              <span>
+                Modo escuro
+              </span>
+            </button>
+            <span class="save-status" id="saveStatus">
+              Salvo neste navegador
+            </span>
+            <span class="today">
+              Seu espaço financeiro
+            </span>
+            <div class="avatar">
+              A
+            </div>
+          </div>
+        </div>
+        <section class="section active" id="page-inicio">
+          <div class="heading">
+            <div>
+              <h1>
+                Oi! Vamos cuidar do seu dinheiro?
+                <span style="font-size:22px">
+                  ✦
+                </span>
+              </h1>
+              <p>
+                Seu resumo financeiro de 2027, com os pés no chão e olho nos seus planos.
+              </p>
+            </div>
+            <button class="year">
+              Janeiro — Dezembro 2027⌄
+            </button>
+          </div>
+          <div class="welcome">
+            <div>
+              <strong>
+                Seu salário é a base do plano.
+              </strong>
+              <p>
+                Renda extra só entra na conta quando o pagamento cair. Assim, seu planejamento acompanha a vida real.
+              </p>
+            </div>
+            <span class="tag">
+              Plano realista · 2027
+            </span>
+          </div>
+          <div class="grid">
+            <div class="card metric">
+              <div class="metrichead">
+                Saldo do mês
+                <span class="metricicon" style="background:#e4f4ef">
+                  ↗
+                </span>
+              </div>
+              <div class="mval" id="metricSaldo">
+                R$ 0,00
+              </div>
+              <div class="meta">
+                Entradas menos gastos registrados
+              </div>
+            </div>
+            <div class="card metric">
+              <div class="metrichead">
+                Renda confirmada
+                <span class="metricicon" style="background:#edf3fb">
+                  ＋
+                </span>
+              </div>
+              <div class="mval" id="metricRenda">
+                R$ 800,00
+              </div>
+              <div class="meta">
+                Salário previsto · dia 5
+              </div>
+            </div>
+            <div class="card metric">
+              <div class="metrichead">
+                Dívidas em aberto
+                <span class="metricicon" style="background:#fff0e9">
+                  ◉
+                </span>
+              </div>
+              <div class="mval" id="metricDivida">
+                R$ 1.505,42
+              </div>
+              <div class="meta">
+                3 compromissos acompanhados
+              </div>
+            </div>
+            <div class="card metric">
+              <div class="metrichead">
+                Reserva guardada
+                <span class="metricicon" style="background:#f4f1fd">
+                  ▣
+                </span>
+              </div>
+              <div class="mval" id="metricReserva">
+                R$ 0,00
+              </div>
+              <div class="meta">
+                Meta de dezembro: R$ 5.000
+              </div>
+            </div>
+            <div class="card chartcard">
+              <div class="cardtitle">
+                <div>
+                  <h2>
+                    Seu caminho ao longo do ano
+                  </h2>
+                  <p>
+                    O que entrou e saiu em cada mês
+                  </p>
+                </div>
+                <button class="subtlebtn" onclick="showPage('plano')">
+                  Ver planejamento ↗
+                </button>
+              </div>
+              <div class="chart" id="chart">
+              </div>
+              <div class="legend">
+                <span>
+                  <i class="dot" style="background:#167c78">
+                  </i>
+                  Entradas
+                </span>
+                <span>
+                  <i class="dot" style="background:#f0be5e">
+                  </i>
+                  Despesas
+                </span>
+                <span>
+                  <i class="dot" style="background:#ed806c">
+                  </i>
+                  Dívidas
+                </span>
+              </div>
+            </div>
+            <div class="card debtcard">
+              <div class="cardtitle">
+                <div>
+                  <h2>
+                    Rumo a zerar as dívidas
+                  </h2>
+                  <p>
+                    Meta: chegar a abril sem pendências
+                  </p>
+                </div>
+                <button class="subtlebtn" onclick="showPage('dividas')">
+                  Detalhes
+                </button>
+              </div>
+              <div class="debt-total">
+                <small>
+                  Saldo estimado em aberto
+                </small>
+                <b id="debtSummary">
+                  R$ 1.505,42
+                </b>
+              </div>
+              <div id="debtBars">
+              </div>
+            </div>
+            <div class="card bottomleft">
+              <div class="cardtitle">
+                <div>
+                  <h2>
+                    Planos que são seus
+                  </h2>
+                  <p>
+                    Reserva e moto têm espaços separados
+                  </p>
+                </div>
+                <button class="subtlebtn" onclick="showPage('metas')">
+                  Acompanhar
+                </button>
+              </div>
+              <div class="goals">
+                <div class="goalbox">
+                  <div class="goalhead">
+                    <span class="goalicon">
+                      🛟
+                    </span>
+                    Reserva de segurança
+                  </div>
+                  <p>
+                    Guardar para imprevistos e ter mais tranquilidade.
+                  </p>
+                  <div class="bar">
+                    <i id="reserveBar" style="width:0%">
+                    </i>
+                  </div>
+                  <div class="goalfoot">
+                    <span id="reservePct">
+                      0% concluído
+                    </span>
+                    <span>
+                      R$ 5.000
+                    </span>
+                  </div>
+                </div>
+                <div class="goalbox">
+                  <div class="goalhead">
+                    <span class="goalicon" style="background:#fff4dc">
+                      🏍
+                    </span>
+                    Minha moto
+                  </div>
+                  <p>
+                    Um sonho futuro, planejado sem mexer na reserva.
+                  </p>
+                  <div class="bar gold">
+                    <i id="motoBar" style="width:0%">
+                    </i>
+                  </div>
+                  <div class="goalfoot">
+                    <span id="motoPct">
+                      0% concluído
+                    </span>
+                    <span>
+                      R$ 20.000
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card bottomright">
+              <div class="cardtitle">
+                <div>
+                  <h2>
+                    Últimos movimentos
+                  </h2>
+                  <p>
+                    Seus lançamentos mais recentes
+                  </p>
+                </div>
+                <button class="subtlebtn" onclick="showPage('movimentos')">
+                  Ver todos
+                </button>
+              </div>
+              <div id="recent">
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="page-movimentos">
+          <div class="pageintro">
+            <h1>
+              Movimentos
+            </h1>
+            <p>
+              Anote o que recebeu e o que gastou. Seus números se atualizam automaticamente.
+            </p>
+          </div>
+          <div class="simplecards">
+            <div class="card simple">
+              <small>
+                Entradas registradas
+              </small>
+              <strong class="positive" id="movIn">
+                R$ 800,00
+              </strong>
+            </div>
+            <div class="card simple">
+              <small>
+                Despesas registradas
+              </small>
+              <strong class="negative" id="movOut">
+                R$ 310,00
+              </strong>
+            </div>
+            <div class="card simple">
+              <small>
+                Disponível após lançamentos
+              </small>
+              <strong id="movBalance">
+                R$ 490,00
+              </strong>
+            </div>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <h2>
+                Receitas e despesas
+              </h2>
+              <button class="primary" onclick="addRow('movements')">
+                ＋ Novo lançamento
+              </button>
+            </div>
+            <div class="tablewrap">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th>
+                      Data
+                    </th>
+                    <th>
+                      Descrição
+                    </th>
+                    <th>
+                      Tipo
+                    </th>
+                    <th>
+                      Categoria
+                    </th>
+                    <th>
+                      Valor
+                    </th>
+                    <th>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="movementRows">
+                </tbody>
+              </table>
+            </div>
+            <div class="callout">
+              A alimentação recebida e a ajuda com transporte não foram somadas como dinheiro. O limite de R$ 50 para pequenos gastos é uma referência, não uma despesa automática.
+            </div>
+          </div>
+        </section>
+        <section class="section" id="page-dividas">
+          <div class="pageintro">
+            <h1>
+              Dívidas
+            </h1>
+            <p>
+              Uma visão clara do que falta pagar e do avanço até a quitação.
+            </p>
+          </div>
+          <div class="simplecards">
+            <div class="card simple">
+              <small>
+                Valor inicial informado
+              </small>
+              <strong>
+                R$ 1.505,42
+              </strong>
+            </div>
+            <div class="card simple">
+              <small>
+                Já pago por você
+              </small>
+              <strong class="positive" id="paidDebt">
+                R$ 0,00
+              </strong>
+            </div>
+            <div class="card simple">
+              <small>
+                Saldo restante
+              </small>
+              <strong class="negative" id="remainingDebt">
+                R$ 1.505,42
+              </strong>
+            </div>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <h2>
+                Contas e parcelas
+              </h2>
+              <button class="primary" onclick="addRow('debts')">
+                ＋ Adicionar dívida
+              </button>
+            </div>
+            <div class="tablewrap">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th>
+                      Conta
+                    </th>
+                    <th>
+                      Valor inicial
+                    </th>
+                    <th>
+                      Valor pago
+                    </th>
+                    <th>
+                      Saldo
+                    </th>
+                    <th>
+                      Vencimento
+                    </th>
+                    <th>
+                      Status
+                    </th>
+                    <th>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="debtRows">
+                </tbody>
+              </table>
+            </div>
+            <div class="callout">
+              Os R$ 805,42 do Nubank são o total estimado para vários meses; as faturas de janeiro e fevereiro já estão dentro dele. O vencimento fica em branco porque a distribuição completa não foi informada. As quatro parcelas da placa começam com meses sugeridos e editáveis. Confirme datas e valores antes de atualizar os pagamentos.
+            </div>
+          </div>
+        </section>
+        <section class="section" id="page-servicos">
+          <div class="pageintro">
+            <h1>
+              Serviços de informática
+            </h1>
+            <p>
+              Registre cada atendimento e conte com o dinheiro só depois que receber.
+            </p>
+          </div>
+          <div class="simplecards">
+            <div class="card simple">
+              <small>
+                Atendimentos registrados
+              </small>
+              <strong id="serviceCount">
+                0
+              </strong>
+            </div>
+            <div class="card simple">
+              <small>
+                Recebido
+              </small>
+              <strong class="positive" id="serviceReceived">
+                R$ 0,00
+              </strong>
+            </div>
+            <div class="card simple">
+              <small>
+                Lucro líquido recebido
+              </small>
+              <strong id="serviceProfit">
+                R$ 0,00
+              </strong>
+            </div>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <h2>
+                Meus atendimentos
+              </h2>
+              <button class="primary" onclick="addRow('services')">
+                ＋ Novo atendimento
+              </button>
+            </div>
+            <div class="tablewrap">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th>
+                      Data
+                    </th>
+                    <th>
+                      Cliente
+                    </th>
+                    <th>
+                      Serviço
+                    </th>
+                    <th>
+                      Valor
+                    </th>
+                    <th>
+                      Peças
+                    </th>
+                    <th>
+                      Deslocamento
+                    </th>
+                    <th>
+                      Lucro líquido
+                    </th>
+                    <th>
+                      Pagamento
+                    </th>
+                    <th>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="serviceRows">
+                </tbody>
+              </table>
+            </div>
+            <div class="callout">
+              Referência: cerca de R$ 100 por serviço, sem garantia de novos clientes. O atendimento de dezembro de 2026 não foi lançado como receita de 2027; registre o valor quando efetivamente receber.
+            </div>
+          </div>
+        </section>
+        <section class="section" id="page-metas">
+          <div class="pageintro">
+            <h1>
+              Metas com propósito
+            </h1>
+            <p>
+              Primeiro estabilidade. Depois, os próximos sonhos.
+            </p>
+          </div>
+          <div class="card" style="margin-bottom:15px">
+            <div class="cardtitle">
+              <div>
+                <h2>
+                  Reserva financeira
+                </h2>
+                <p>
+                  Dinheiro para segurança e imprevistos
+                </p>
+              </div>
+              <span class="badge">
+                Meta · dez/2027
+              </span>
+            </div>
+            <div class="simplecards" style="margin:0">
+              <div>
+                <small class="muted">
+                  Objetivo
+                </small>
+                <strong style="display:block;margin-top:5px">
+                  R$ 5.000,00
+                </strong>
+              </div>
+              <div>
+                <small class="muted">
+                  Guardado
+                </small>
+                <strong style="display:block;margin-top:5px" id="goalSaved">
+                  R$ 0,00
+                </strong>
+              </div>
+              <div>
+                <small class="muted">
+                  Ainda falta
+                </small>
+                <strong style="display:block;margin-top:5px" id="goalLeft">
+                  R$ 5.000,00
+                </strong>
+              </div>
+            </div>
+            <div class="prog">
+              <div class="progtext">
+                <span>
+                  Progresso
+                </span>
+                <b id="goalPercent">
+                  0%
+                </b>
+              </div>
+              <div class="bar" style="height:9px">
+                <i id="goalProgress" style="width:0%">
+                </i>
+              </div>
+            </div>
+            <div class="callout">
+              Para chegar a R$ 5.000 partindo do zero ao longo de 12 meses, a média seria cerca de R$ 416,67 por mês. Com o salário e despesas informados, isso exige renda extra efetivamente recebida, redução de gastos ou mais tempo. Registre somente depósitos feitos.
+            </div>
+            <div style="margin-top:12px">
+              <button class="primary" onclick="addRow('savings')">
+                ＋ Registrar depósito na reserva
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="cardtitle">
+              <div>
+                <h2>
+                  Plano da moto
+                </h2>
+                <p>
+                  Meta separada: aproximadamente R$ 20.000
+                </p>
+              </div>
+              <span class="badge" style="background:#fff5df;color:#8d6b2b">
+                Depois das dívidas e da reserva
+              </span>
+            </div>
+            <div class="simplecards" style="margin-bottom:0">
+              <div>
+                <small class="muted">
+                  Valor desejado
+                </small>
+                <strong style="display:block;margin-top:5px">
+                  R$ 20.000,00
+                </strong>
+              </div>
+              <div>
+                <small class="muted">
+                  Guardado para a moto
+                </small>
+                <strong style="display:block;margin-top:5px" id="motoSaved">
+                  R$ 0,00
+                </strong>
+              </div>
+              <div>
+                <small class="muted">
+                  Falta para a meta
+                </small>
+                <strong style="display:block;margin-top:5px" id="motoLeft">
+                  R$ 20.000,00
+                </strong>
+              </div>
+            </div>
+            <div class="prog">
+              <div class="progtext">
+                <span>
+                  Progresso
+                </span>
+                <b id="motoPercent">
+                  0%
+                </b>
+              </div>
+              <div class="bar gold" style="height:9px">
+                <i id="motoProgress" style="width:0%">
+                </i>
+              </div>
+            </div>
+            <button class="primary" style="background:#b88d39" onclick="addRow('moto')">
+              ＋ Registrar valor para a moto
+            </button>
+            <div class="callout">
+              A reserva de emergência e a meta da moto são acompanhadas separadamente.
+            </div>
+          </div>
+          <div class="card" style="margin-top:15px">
+            <div class="toolbar">
+              <h2>
+                Depósitos registrados
+              </h2>
+            </div>
+            <div class="tablewrap">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th>
+                      Data
+                    </th>
+                    <th>
+                      Destino
+                    </th>
+                    <th>
+                      Observação
+                    </th>
+                    <th>
+                      Valor
+                    </th>
+                    <th>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="savingRows">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="page-plano">
+          <div class="pageintro">
+            <h1>
+              Plano mensal · 2027
+            </h1>
+            <p>
+              Previsão inicial com o que você já sabe. Edite quando os valores reais chegarem.
+            </p>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <h2>
+                Visão mês a mês
+              </h2>
+              <button class="primary" onclick="addRow('months')">
+                ＋ Adicionar linha
+              </button>
+            </div>
+            <div class="tablewrap">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th>
+                      Mês
+                    </th>
+                    <th>
+                      Salário previsto
+                    </th>
+                    <th>
+                      Renda extra recebida
+                    </th>
+                    <th>
+                      Despesas base
+                    </th>
+                    <th>
+                      Dívidas previstas
+                    </th>
+                    <th>
+                      Reserva depositada
+                    </th>
+                    <th>
+                      Saldo planejado*
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="monthRows">
+                </tbody>
+              </table>
+            </div>
+            <div class="callout">
+              *Estimativa simples: salário + renda extra registrada − despesas base informadas − dívidas previstas − depósitos da reserva. Não inclui transporte, pois o custo ainda não foi informado. Janeiro parte dos valores informados; meses futuros são editáveis e não assumem renda de freelances.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="app.js" defer>
+    </script>
+  </body>
+</html>
+
