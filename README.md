@@ -25,6 +25,8 @@ Os alertas padrão são emitidos em 50%, 80% e 100% do limite, além de um aviso
 
 O planejamento e o histórico de alertas são salvos junto aos dados existentes no `localStorage` deste navegador.
 
+O gráfico de pizza **Gastos por categoria** resume as despesas do mês selecionado. Ele agrupa categorias ignorando diferenças de maiúsculas, minúsculas e acentos e atualiza quando um movimento é incluído, alterado ou removido.
+
 ## Como usar
 
 1. Abra o site pelo [GitHub Pages](https://arthurrosado.github.io/controlemeu/) ou abra `index.html` localmente em um navegador atualizado.

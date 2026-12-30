@@ -162,8 +162,59 @@ function renderBudgetPlanner() {
     `;
   }
 
+  renderMonthlyExpenseChart(month);
   renderBudgetAlertList();
   renderBudgetHomeAlerts();
+}
+
+function renderMonthlyExpenseChart(month) {
+  const container = document.getElementById('budgetExpenseChart');
+  if (!container) return;
+  const colors = ['#167c78', '#e5ad42', '#d65e50', '#5d8fba', '#8a72b8', '#59a56e', '#d879a3', '#588c9e', '#bd8050', '#82934c', '#857f9b', '#bc6470'];
+  const totals = new Map();
+  budgetExpensesForMonth(month).forEach((movement) => {
+    const name = String(movement.category || '').trim() || 'Sem categoria';
+    const key = normalizeBudgetCategory(name) || '__uncategorized__';
+    const entry = totals.get(key) || { name, amount: 0 };
+    entry.amount += Number(movement.amount) || 0;
+    totals.set(key, entry);
+  });
+  const entries = [...totals.values()].sort((a, b) => b.amount - a.amount);
+  const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
+  if (!entries.length || total <= 0) {
+    container.innerHTML = `
+      <div class="budget-section-heading"><div><span class="budget-eyebrow">Despesas registradas</span><h2>Gastos por categoria</h2></div><span class="budget-chart-month">${escapeHtml(month)}</span></div>
+      <p class="budget-no-alerts">Ainda não há despesas registradas neste mês para montar o gráfico.</p>
+    `;
+    return;
+  }
+
+  let cursor = 0;
+  const slices = entries.map((entry, index) => {
+    const percent = entry.amount / total * 100;
+    const start = cursor;
+    cursor = index === entries.length - 1 ? 100 : cursor + percent;
+    return { ...entry, percent, color: colors[index % colors.length], start, end: cursor };
+  });
+  const gradient = slices.map((slice) => `${slice.color} ${slice.start.toFixed(3)}% ${slice.end.toFixed(3)}%`).join(', ');
+  const description = slices.map((slice) => `${slice.name}: ${brl(slice.amount)}, ${slice.percent.toFixed(1)}%`).join('; ');
+  container.innerHTML = `
+    <div class="budget-section-heading"><div><span class="budget-eyebrow">Despesas registradas</span><h2>Gastos por categoria</h2></div><span class="budget-chart-month">${escapeHtml(month)}</span></div>
+    <div class="budget-pie-layout">
+      <div class="budget-pie" role="img" aria-label="Gastos por categoria em ${escapeHtml(month)}. Total: ${brl(total)}. ${escapeHtml(description)}" style="background: conic-gradient(${gradient})"></div>
+      <div class="budget-pie-legend" aria-label="Detalhes do gráfico">
+        ${slices.map((slice) => `
+          <div class="budget-pie-row" title="${escapeHtml(slice.name)}: ${brl(slice.amount)}">
+            <span class="budget-pie-swatch" style="--pie-color:${slice.color}" aria-hidden="true"></span>
+            <span class="budget-pie-name">${escapeHtml(slice.name)}</span>
+            <strong>${brl(slice.amount)}</strong>
+            <span class="budget-pie-percent">${slice.percent.toFixed(1)}%</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="budget-pie-total"><span>Total de despesas no mês</span><strong>${brl(total)}</strong></div>
+  `;
 }
 
 function renderBudgetAlertList() {
