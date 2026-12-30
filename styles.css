@@ -792,6 +792,7 @@ button {
   .shell {
   display:block
 }
+}
 
 /* Central de movimentações */
 [hidden] { display:none !important }
@@ -831,8 +832,8 @@ button {
 .movement-list-heading { justify-content:space-between; flex-wrap:wrap; margin:17px 0 10px }
 .movement-list-heading>div { display:grid; gap:4px }
 .movement-group-toggle,.movement-check { display:flex!important; align-items:center; gap:7px; color:var(--muted) }
-.movement-table { width:100%; border-collapse:collapse }
-.movement-table th,.movement-table td { vertical-align:middle }
+.movement-table { width:100%; min-width:900px; border-collapse:collapse }
+.movement-table th,.movement-table td { padding:12px 10px; vertical-align:middle }
 .movement-table th button { padding:0; border:0; background:none; color:inherit; font:inherit; font-weight:650; cursor:pointer }
 .movement-value-cell,.movement-table th:nth-last-child(2) { text-align:right }
 .movement-amount { white-space:nowrap }
@@ -885,6 +886,7 @@ button {
 @media(max-width:700px) { .movement-create-actions { width:100%; flex-wrap:wrap }.movement-create-actions button { flex:1 }.movement-search { width:100%; min-width:0 }.movement-filter-grid { grid-template-columns:repeat(2,minmax(110px,1fr)) }.movement-maintenance-grid { grid-template-columns:1fr }.movement-manager-row,.movement-account-row { grid-template-columns:1fr 1fr }.movement-table-wrap { display:none }.movement-mobile-list:not([hidden]) { display:block }.movement-card { padding:12px }.movement-indicator { padding:12px }.movement-indicator strong { font-size:.92rem } }
 @media(max-width:400px) { .movement-indicators { gap:7px }.movement-indicator { padding:10px }.movement-create-actions button { flex-basis:100% }.movement-detail-list>div { grid-template-columns:1fr; gap:3px } }
 
+@media(max-width:600px) {
 .side {
   position:sticky;
   top:0;
