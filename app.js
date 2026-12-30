@@ -1,4 +1,4 @@
-﻿// Tema de aparência
+// Tema de aparência
 const themeButton = document.getElementById('themeToggle');
 
 function applyTheme(theme, persist = true) {
@@ -428,8 +428,21 @@ function openMovementModal() {
   const form = document.getElementById('movementForm');
   form.reset();
   form.elements.date.value = todayISO();
-  modal.showModal();
+  if (typeof modal.showModal === 'function') {
+    modal.showModal();
+  } else {
+    modal.setAttribute('open', '');
+  }
   form.elements.amount.focus();
+}
+
+function closeMovementModal() {
+  const modal = document.getElementById('movementModal');
+  if (typeof modal.close === 'function' && modal.open) {
+    modal.close();
+  } else {
+    modal.removeAttribute('open');
+  }
 }
 
 // Recalcula indicadores e gráficos do painel
@@ -626,13 +639,17 @@ document.getElementById('movementForm').addEventListener('submit', (event) => {
     amount: Number(values.get('amount')) || 0
   });
   saveState();
-  document.getElementById('movementModal').close();
+  closeMovementModal();
   form.reset();
 });
-document.getElementById('closeMovementModal').addEventListener('click', () => document.getElementById('movementModal').close());
-document.getElementById('cancelMovement').addEventListener('click', () => document.getElementById('movementModal').close());
+document.getElementById('closeMovementModal').addEventListener('click', closeMovementModal);
+document.getElementById('cancelMovement').addEventListener('click', closeMovementModal);
 document.getElementById('movementModal').addEventListener('click', (event) => {
-  if (event.target === event.currentTarget) event.currentTarget.close();
+  if (event.target === event.currentTarget) closeMovementModal();
+});
+document.addEventListener('keydown', (event) => {
+  const modal = document.getElementById('movementModal');
+  if (event.key === 'Escape' && modal.hasAttribute('open') && typeof modal.close !== 'function') closeMovementModal();
 });
 
 const welcomeScreen = document.getElementById('welcomeScreen');

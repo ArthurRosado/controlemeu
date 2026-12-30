@@ -1,4 +1,4 @@
-﻿
+
 :root {
   --ink:#172b3a;
   --muted:#71818d;
@@ -1538,3 +1538,8 @@ to {
 }
 
 
+
+
+/* Fallback de abertura para navegadores sem HTMLDialogElement.showModal */
+.transaction-modal:not([open]) { display: none }
+.transaction-modal[open] { display: block; position: fixed; inset: 0; margin: auto; z-index: 1000; overflow-y: auto }
