@@ -179,6 +179,7 @@
               Personalizável
             </span>
           </div>
+          <section class="budget-home-card" id="homeBudgetAlerts" aria-live="polite" hidden></section>
           <div class="grid">
             <div class="card metric">
               <div class="metrichead">
@@ -651,16 +652,47 @@
         <section class="section" id="page-plano">
           <div class="pageintro">
             <h1 data-tab-heading="plano">
-              Plano mensal
+              Planejamento financeiro mensal
             </h1>
             <p>
-              Monte sua previsão com receitas, despesas, dívidas e depósitos escolhidos por você.
+              Defina limites por categoria e acompanhe suas despesas registradas em tempo real.
             </p>
+          </div>
+          <div class="budget-planner">
+            <div class="budget-card budget-picker">
+              <div>
+                <span class="budget-eyebrow">Orçamento mensal</span>
+                <h2>Planeje seus gastos</h2>
+                <p>Os gastos vêm dos movimentos de saída registrados para o mês selecionado.</p>
+              </div>
+              <label>Mês e ano<input id="budgetMonth" type="month"></label>
+            </div>
+            <div class="budget-card budget-settings" id="budgetSettings">
+              <div>
+                <span class="budget-eyebrow">Personalização</span>
+                <h2>Alertas de orçamento</h2>
+                <p>Os alertas aparecem ao registrar, editar ou excluir uma despesa.</p>
+              </div>
+              <div class="budget-settings-grid">
+                <label class="budget-check"><input id="budgetNotificationsEnabled" type="checkbox"> Ativar alertas na tela</label>
+                <label class="budget-check"><input id="budgetShowHomeAlerts" type="checkbox"> Mostrar alertas no Início</label>
+                <label>Alerta 1 (%)<input id="budgetThreshold1" type="number" min="1" max="100" step="1"></label>
+                <label>Alerta 2 (%)<input id="budgetThreshold2" type="number" min="1" max="100" step="1"></label>
+                <label>Alerta 3 (%)<input id="budgetThreshold3" type="number" min="1" max="100" step="1"></label>
+                <span class="budget-hint">Use valores crescentes, por exemplo 50, 80 e 100.</span>
+              </div>
+              <p class="budget-settings-feedback" id="budgetSettingsFeedback" role="status"></p>
+            </div>
+            <div class="budget-card" id="budgetPlanContent"></div>
+            <div class="budget-card">
+              <div class="budget-section-heading"><div><span class="budget-eyebrow">Histórico</span><h2>Alertas recentes</h2></div></div>
+              <div id="budgetAlertList" class="budget-alert-list"></div>
+            </div>
           </div>
           <div class="card">
             <div class="toolbar">
               <h2>
-                Visão mês a mês
+                Previsão mês a mês
               </h2>
               <button class="primary" onclick="addRow('months')">
                 ＋ Adicionar linha
@@ -733,6 +765,9 @@
         <div class="modal-actions"><button type="button" class="secondary-button" id="cancelMovement">Cancelar</button><button class="primary" type="submit">Salvar lançamento</button></div>
       </form>
     </dialog>
+    <button class="budget-toast" id="budgetToast" type="button" aria-live="assertive" hidden></button>
+    <script src="budget.js" defer>
+    </script>
     <script src="app.js" defer>
     </script>
   </body>

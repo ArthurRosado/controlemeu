@@ -57,6 +57,10 @@ const initialData = {
   debts: [],
   services: [],
   months: [],
+  monthlyPlans: {},
+  budgetSettings: { thresholds: [50, 80, 100], notificationsEnabled: true, showHomeAlerts: true },
+  budgetAlertHistory: [],
+  budgetSelectedMonth: '',
   navigation: { labels: {}, hidden: {}, order: NAV_ITEMS.map((item) => item.id) }
 };
 
@@ -70,6 +74,18 @@ try {
   state.name ||= '';
   state.profile ||= {};
   state.setupComplete ||= false;
+  state.monthlyPlans ||= {};
+  state.budgetSettings = {
+    thresholds: [50, 80, 100],
+    notificationsEnabled: true,
+    showHomeAlerts: true,
+    ...(state.budgetSettings || {})
+  };
+  if (!Array.isArray(state.budgetSettings.thresholds) || state.budgetSettings.thresholds.length !== 3) {
+    state.budgetSettings.thresholds = [50, 80, 100];
+  }
+  state.budgetAlertHistory ||= [];
+  state.budgetSelectedMonth ||= '';
   state.navigation ||= { labels: {}, hidden: {}, order: [] };
   state.navigation.labels ||= {};
   state.navigation.hidden ||= {};
@@ -215,6 +231,7 @@ function render() {
 
   bindInputs();
   updateDashboard();
+  renderBudgetPlanner();
   renderNavigation();
   renderTabSettings();
 }
@@ -302,6 +319,7 @@ function bindInputs() {
 }
 
 function saveState() {
+  const newBudgetAlerts = evaluateBudgetAlerts();
   const badge = document.getElementById('saveStatus');
   if (badge) {
     badge.textContent = 'Salvando…';
@@ -320,6 +338,7 @@ function saveState() {
     savedBadge.textContent = 'Salvo neste navegador';
     savedBadge.classList.remove('saving');
   }
+  showBudgetToast(newBudgetAlerts);
 }
 
 // Botões para adicionar e remover linhas
