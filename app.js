@@ -39,6 +39,7 @@ themeButton.addEventListener('click', () => {
 const NAV_ITEMS = [
   { id: 'inicio', title: 'Início', icon: '◫', pinned: true },
   { id: 'movimentos', title: 'Movimentos', icon: '⇄' },
+  { id: 'cartoes', title: 'Cartões', icon: '▣' },
   { id: 'dividas', title: 'Dívidas', icon: '◉' },
   { id: 'servicos', title: 'Serviços', icon: '⌘' },
   { id: 'metas', title: 'Metas', icon: '⚑' },
@@ -55,6 +56,9 @@ const initialData = {
   goalDeposits: [],
   movements: [],
   debts: [],
+  creditCards: [],
+  creditCardMonth: '',
+  creditCardInvoices: {},
   services: [],
   months: [],
   monthlyPlans: {},
@@ -74,6 +78,9 @@ try {
   state.name ||= '';
   state.profile ||= {};
   state.setupComplete ||= false;
+  state.creditCards ||= [];
+  state.creditCardMonth ||= '';
+  state.creditCardInvoices ||= {};
   state.monthlyPlans ||= {};
   state.budgetSettings = {
     thresholds: [50, 80, 100],
@@ -150,16 +157,21 @@ function depositField(arrayName, index, key, value, type = 'text') {
 
 // Atualiza as tabelas com os dados atuais
 function render() {
-  const movementRows = state.movements.map((item, index) => `
+  const movementRows = state.movements.map((item, index) => {
+    const linkedCard = state.creditCards.find((card) => card.id === item.creditCardId);
+    const cardName = linkedCard?.name || item.creditCardName || '';
+    return `
     <tr>
       <td>${field('date', item.date, 'date')}</td>
       <td>${field('description', item.description)}</td>
-      <td>${field('type', item.type, 'text', ['Entrada', 'Saída'])}</td>
+      <td>${item.creditCardId ? 'Saída (cartão)' : field('type', item.type, 'text', ['Entrada', 'Saída'])}</td>
       <td>${field('category', item.category)}</td>
+      <td>${cardName ? escapeHtml(cardName) : '—'}</td>
       <td>${field('amount', item.amount, 'number')}</td>
       <td><button class="delete" onclick="removeRow('movements', ${index})" aria-label="Remover lançamento">×</button></td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
   document.getElementById('movementRows').innerHTML = movementRows;
 
   const debtRows = state.debts.map((item, index) => {
@@ -232,6 +244,7 @@ function render() {
   bindInputs();
   updateDashboard();
   renderBudgetPlanner();
+  renderCreditCards();
   renderNavigation();
   renderTabSettings();
 }
@@ -311,6 +324,14 @@ function bindInputs() {
         }[sectionName];
         const rowIndex = [...input.closest('tbody').rows].indexOf(input.closest('tr'));
         state[arrayName][rowIndex][input.dataset.k] = value;
+        const movement = arrayName === 'movements' ? state.movements[rowIndex] : null;
+        if (movement?.creditCardId && ['date', 'amount'].includes(input.dataset.k)) {
+          const invoiceMonth = String(movement.date || '').slice(0, 7);
+          state.creditCardInvoices[movement.creditCardId] ||= {};
+          if (state.creditCardInvoices[movement.creditCardId][invoiceMonth]?.paid) {
+            state.creditCardInvoices[movement.creditCardId][invoiceMonth] = { paid: false, paidAt: '' };
+          }
+        }
       }
 
       saveState();
@@ -446,13 +467,28 @@ function openMovementModal() {
   const modal = document.getElementById('movementModal');
   const form = document.getElementById('movementForm');
   form.reset();
+  form.elements.type.disabled = false;
+  form.elements.creditCardId.value = '';
   form.elements.date.value = todayISO();
+  document.getElementById('movementModalTitle').textContent = 'Adicionar transação';
   if (typeof modal.showModal === 'function') {
     modal.showModal();
   } else {
     modal.setAttribute('open', '');
   }
   form.elements.amount.focus();
+}
+
+function openCardPurchaseModal(cardId) {
+  const card = state.creditCards.find((item) => item.id === cardId);
+  if (!card) return;
+  openMovementModal();
+  const form = document.getElementById('movementForm');
+  form.elements.creditCardId.value = card.id;
+  form.elements.type.value = 'Saída';
+  form.elements.type.disabled = true;
+  document.getElementById('movementModalTitle').textContent = `Compra em ${card.name}`;
+  form.elements.description.focus();
 }
 
 function closeMovementModal() {
@@ -650,12 +686,22 @@ document.getElementById('movementForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const values = new FormData(form);
+  const requestedCardId = String(values.get('creditCardId') || '');
+  const creditCard = state.creditCards.find((card) => card.id === requestedCardId);
+  if (creditCard) {
+    const invoiceMonth = String(values.get('date') || '').slice(0, 7);
+    state.creditCardInvoices[creditCard.id] ||= {};
+    if (state.creditCardInvoices[creditCard.id][invoiceMonth]?.paid) {
+      state.creditCardInvoices[creditCard.id][invoiceMonth] = { paid: false, paidAt: '' };
+    }
+  }
   state.movements.push({
     date: values.get('date'),
     description: String(values.get('description')).trim(),
-    type: values.get('type'),
+    type: creditCard ? 'Saída' : values.get('type'),
     category: String(values.get('category')).trim(),
-    amount: Number(values.get('amount')) || 0
+    amount: Number(values.get('amount')) || 0,
+    ...(creditCard ? { creditCardId: creditCard.id, creditCardName: creditCard.name } : {})
   });
   saveState();
   closeMovementModal();

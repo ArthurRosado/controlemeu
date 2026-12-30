@@ -9,6 +9,7 @@ Aplicativo web para organizar as finanças pessoais. Ele começa sem valores fin
 - **Movimentos:** abre um formulário central para registrar entradas e saídas com data, descrição, tipo, categoria e valor. Os lançamentos aparecem no histórico recente e podem ser editados ou removidos.
 - **Dívidas:** acompanha valor inicial, quanto já foi pago, saldo restante, vencimento e status.
 - **Serviços:** registra atendimentos, valores, custos, deslocamento e status do pagamento. O painel calcula o valor recebido e o lucro dos serviços marcados como recebidos.
+- **Cartões de crédito:** permite cadastrar até cinco cartões, escolher e editar suas cores, acompanhar faturas mensais, limites disponíveis estimados e vencimentos, marcar faturas como pagas e ver um gráfico de despesas por cartão. As compras também entram em Movimentos e no planejamento por categoria, sem contar o pagamento da fatura como uma segunda despesa.
 - **Metas:** permite criar quantos objetivos quiser, personalizar nome, valor e prazo e acompanhar os depósitos. Calcula quanto guardar por mês e compara esse valor com a renda e as despesas registradas.
 - **Plano mensal:** organiza renda, despesas, dívidas e depósitos por período e calcula o saldo planejado.
 - **Planejamento financeiro mensal:** cria orçamentos por mês e categoria, compara os limites com as despesas registradas, mantém os meses anteriores e mostra alertas configuráveis quando os gastos se aproximam ou passam do limite.

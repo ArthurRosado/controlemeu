@@ -71,6 +71,10 @@
                 Movimentos
               </span>
             </button>
+            <button data-page="cartoes">
+              <span class="ico">▣</span>
+              <span class="navtext">Cartões</span>
+            </button>
             <button data-page="dividas">
               <span class="ico">
                 ◉
@@ -442,6 +446,9 @@
                       Categoria
                     </th>
                     <th>
+                      Cartão
+                    </th>
+                    <th>
                       Valor
                     </th>
                     <th>
@@ -454,6 +461,42 @@
             </div>
             <div class="callout">
               Registre cada valor de acordo com sua realidade. Os totais são calculados a partir dos lançamentos acima.
+            </div>
+          </div>
+        </section>
+        <section class="section" id="page-cartoes">
+          <div class="pageintro">
+            <h1 data-tab-heading="cartoes">Cartões de crédito</h1>
+            <p>Organize seus cartões, acompanhe os gastos do mês e registre compras sem duplicar despesas.</p>
+          </div>
+          <div class="credit-card-toolbar">
+            <label>Mês acompanhado<input id="creditCardMonth" type="month"></label>
+            <span class="credit-card-count" id="creditCardCount">0 de 5 cartões</span>
+          </div>
+          <div class="credit-card-overview" id="creditCardOverview"></div>
+          <p class="credit-card-overview-note" id="creditCardOverviewNote"></p>
+          <div class="card credit-card-chart" id="creditCardChart"></div>
+          <div class="credit-card-grid" id="creditCardGrid"></div>
+          <div class="card credit-card-add-panel">
+            <div class="toolbar"><div><h2>Adicionar cartão</h2><p>Escolha uma cor para identificar cada cartão.</p></div></div>
+            <form class="credit-card-form" id="creditCardForm">
+              <label>Nome do cartão<input name="name" type="text" maxlength="40" required placeholder="Ex.: Nubank"></label>
+              <label>Limite (R$)<input name="limit" type="number" min="0.01" step="0.01" required placeholder="3.000,00"></label>
+              <label>Final do cartão<input name="last4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{0,4}" placeholder="4582"></label>
+              <label>Vencimento (dia)<input name="dueDay" type="number" min="1" max="31" step="1" value="10" required></label>
+              <label class="credit-card-color-label">Cor do cartão<input name="color" type="color" value="#6b2fa1"></label>
+              <button class="primary" type="submit">＋ Adicionar cartão</button>
+            </form>
+            <p class="credit-card-limit-message" id="creditCardLimitMessage" hidden>Você já adicionou o máximo de 5 cartões. Exclua um cartão para adicionar outro.</p>
+            <p class="credit-card-feedback" id="creditCardFeedback" role="status"></p>
+          </div>
+          <div class="card credit-card-purchases">
+            <div class="toolbar"><div><h2>Compras no cartão</h2><p>As compras também aparecem em Movimentos e no planejamento por categoria.</p></div></div>
+            <div class="tablewrap">
+              <table class="data">
+                <thead><tr><th>Data</th><th>Cartão</th><th>Descrição</th><th>Categoria</th><th>Valor</th></tr></thead>
+                <tbody id="creditCardRows"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -763,11 +806,14 @@
           <label>Categoria<input name="category" type="text" maxlength="50" placeholder="Ex.: alimentação"></label>
           <label>Data<input name="date" type="date" required></label>
         </div>
+        <input name="creditCardId" type="hidden" value="">
         <div class="modal-actions"><button type="button" class="secondary-button" id="cancelMovement">Cancelar</button><button class="primary" type="submit">Salvar lançamento</button></div>
       </form>
     </dialog>
     <button class="budget-toast" id="budgetToast" type="button" aria-live="assertive" hidden></button>
     <script src="budget.js" defer>
+    </script>
+    <script src="cards.js" defer>
     </script>
     <script src="app.js" defer>
     </script>
