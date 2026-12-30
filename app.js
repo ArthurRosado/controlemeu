@@ -99,6 +99,10 @@ try {
   const currentOrder = Array.isArray(state.navigation.order) ? state.navigation.order : [];
   state.navigation.order = [...new Set([...currentOrder, ...NAV_ITEMS.map((item) => item.id)])]
     .filter((id) => NAV_ITEMS.some((item) => item.id === id));
+  if (!state.navigation.creditCardTabVisibilityInitialized) {
+    state.navigation.hidden.cartoes = false;
+    state.navigation.creditCardTabVisibilityInitialized = true;
+  }
 } catch (error) {
   state = structuredClone(initialData);
 }
