@@ -15,6 +15,16 @@ Aplicativo web para organizar as finanças pessoais. Ele começa sem valores fin
 - **Personalizar:** permite renomear abas, ocultar as áreas que não usa e reorganizar a navegação. **Início** e **Personalizar** ficam sempre disponíveis.
 - **Aparência:** alterna entre os temas claro e escuro.
 
+## Planejamento financeiro mensal
+
+Na aba **Planejamento mensal**, selecione o mês e crie um planejamento. Cada mês mantém seu próprio orçamento total e suas categorias, então você pode voltar aos períodos anteriores sem misturar os valores.
+
+Adicione categorias com limites, altere seus nomes e valores ou exclua as que não usa. O painel compara cada limite com as despesas do mesmo mês registradas em **Movimentos**. Ele mostra o total planejado e gasto, o saldo disponível, o percentual utilizado e uma barra de progresso por categoria. Despesas sem uma categoria planejada também aparecem separadas e continuam incluídas no total gasto do mês.
+
+Os alertas padrão são emitidos em 50%, 80% e 100% do limite, além de um aviso quando o limite é ultrapassado. Em **Alertas de orçamento**, você pode mudar os percentuais, desativar os avisos na tela e escolher se o histórico recente aparece no **Início**. Cada categoria também pode desativar alertas ou usar percentuais próprios. O sistema registra os níveis já avisados para evitar repetição; ao alterar os limites ou percentuais, os níveis ficam disponíveis novamente.
+
+O planejamento e o histórico de alertas são salvos junto aos dados existentes no `localStorage` deste navegador.
+
 ## Como usar
 
 1. Abra o site pelo [GitHub Pages](https://arthurrosado.github.io/controlemeu/) ou abra `index.html` localmente em um navegador atualizado.
