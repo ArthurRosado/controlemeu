@@ -387,82 +387,34 @@
         </section>
         <section class="section" id="page-movimentos">
           <div class="pageintro">
-            <h1 data-tab-heading="movimentos">
-              Movimentos
-            </h1>
-            <p>
-              Anote o que recebeu e o que gastou. Seus números se atualizam automaticamente.
-            </p>
+            <h1 data-tab-heading="movimentos">Central de movimentações</h1>
+            <p>Pesquise, acompanhe e organize suas receitas, despesas e transferências.</p>
           </div>
-          <div class="simplecards">
-            <div class="card simple">
-              <small>
-                Entradas registradas
-              </small>
-              <strong class="positive" id="movIn">
-                —
-              </strong>
-            </div>
-            <div class="card simple">
-              <small>
-                Despesas registradas
-              </small>
-              <strong class="negative" id="movOut">
-                —
-              </strong>
-            </div>
-            <div class="card simple">
-              <small>
-                Disponível após lançamentos
-              </small>
-              <strong id="movBalance">
-                —
-              </strong>
-            </div>
+          <div class="movement-period-toolbar">
+            <div class="movement-month-control"><button id="movementPreviousMonth" type="button" aria-label="Mês anterior">‹</button><label for="movementMonth">Período mensal<input id="movementMonth" type="month"></label><button id="movementNextMonth" type="button" aria-label="Próximo mês">›</button><button class="subtlebtn" id="movementCurrentMonth" type="button">Este mês</button></div>
+            <div class="movement-create-actions"><button class="secondary-button" type="button" onclick="openMovementModal('Entrada')">＋ Nova receita</button><button class="primary" type="button" onclick="openMovementModal('Saída')">＋ Nova despesa</button><button class="secondary-button" type="button" onclick="openMovementModal('Transferência')">⇄ Transferir</button></div>
           </div>
-          <div class="card">
-            <div class="toolbar">
-              <h2>
-                Receitas e despesas
-              </h2>
-              <button class="primary" onclick="openMovementModal()">
-                ＋ Novo lançamento
-              </button>
-            </div>
-            <div class="tablewrap">
-              <table class="data">
-                <thead>
-                  <tr>
-                    <th>
-                      Data
-                    </th>
-                    <th>
-                      Descrição
-                    </th>
-                    <th>
-                      Tipo
-                    </th>
-                    <th>
-                      Categoria
-                    </th>
-                    <th>
-                      Cartão
-                    </th>
-                    <th>
-                      Valor
-                    </th>
-                    <th>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody id="movementRows">
-                </tbody>
-              </table>
-            </div>
-            <div class="callout">
-              Registre cada valor de acordo com sua realidade. Os totais são calculados a partir dos lançamentos acima.
-            </div>
+          <div class="movement-indicators" id="movementIndicators"></div>
+          <div class="movement-commitment"><div><span id="movementCommitmentText">Comprometimento da renda</span><strong id="movementCommitmentPercent">—</strong></div><div class="movement-commitment-track" id="movementCommitmentTrack"><i id="movementCommitmentBar"></i></div><small>Indicador visual informativo para o período selecionado.</small></div>
+          <details class="movement-summary"><summary>Resumo financeiro do período</summary><div id="movementSummaryGrid"></div></details>
+          <div class="movement-card">
+            <div class="movement-fast-filters"><div class="movement-quick-types"><button class="active" type="button" data-movement-quick="all">Todas</button><button type="button" data-movement-quick="income">Receitas</button><button type="button" data-movement-quick="expense">Despesas</button><button type="button" data-movement-quick="transfer">Transferências</button></div><label class="movement-search"><span aria-hidden="true">⌕</span><input id="movementSearch" type="search" placeholder="Buscar descrição ou observação"></label></div>
+            <div class="movement-filter-row"><label>Categoria<select id="movementFilterCategory"><option value="">Todas as categorias</option></select></label><label>Situação<select id="movementFilterStatus"><option value="">Todas as situações</option><option>Pago</option><option>Recebido</option><option>Pendente</option><option>Atrasado</option><option>Agendado</option><option>Cancelado</option></select></label><button class="subtlebtn" id="movementToggleValues" type="button">Ocultar valores</button><button class="subtlebtn" id="movementClearFilters" type="button">Limpar filtros</button></div>
+            <details class="movement-advanced-filters"><summary>Mais filtros</summary><div class="movement-filter-grid"><label>Data inicial<input id="movementDateFrom" type="date"></label><label>Data final<input id="movementDateTo" type="date"></label><label>Tipo<select id="movementFilterType"><option value="">Todos</option><option value="Entrada">Receita</option><option value="Saída">Despesa</option><option value="Transferência">Transferência</option></select></label><label>Subcategoria<select id="movementFilterSubcategory"><option value="">Todas</option></select></label><label>Natureza<select id="movementFilterNature"><option value="">Todas</option><option>Fixa</option><option>Variável</option></select></label><label>Conta<select id="movementFilterAccount"><option value="">Todas</option></select></label><label>Cartão<select id="movementFilterCard"><option value="">Todos</option></select></label><label>Pagamento<select id="movementFilterMethod"><option value="">Todos</option></select></label><label>Valor mínimo<input id="movementAmountMin" type="number" min="0" step="0.01"></label><label>Valor máximo<input id="movementAmountMax" type="number" min="0" step="0.01"></label></div></details>
+            <div class="movement-list-heading"><div><strong id="movementResultCount">0 movimentações</strong><span id="movementFilteredTotal"></span></div><label class="movement-group-toggle"><input id="movementGroupByDate" type="checkbox"> Agrupar por data</label></div>
+            <div class="movement-bulk-actions" id="movementBulkActions" hidden><strong id="movementSelectedCount">0 selecionadas</strong><select id="movementBulkAction"><option value="">Ação em massa</option><option value="category">Alterar categoria</option><option value="status">Alterar situação</option><option value="account">Alterar conta</option><option value="export">Exportar seleção</option><option value="delete">Excluir seleção</option></select><select id="movementBulkValue" aria-label="Novo valor"></select><button class="primary" type="button" id="movementApplyBulk">Aplicar</button></div>
+            <div class="tablewrap movement-table-wrap"><table class="data movement-table"><thead><tr><th><input id="movementSelectAll" type="checkbox" aria-label="Selecionar registros visíveis"></th><th data-movement-column="date"><button type="button" data-movement-sort="date">Data ↕</button></th><th data-movement-column="description"><button type="button" data-movement-sort="description">Descrição ↕</button></th><th data-movement-column="type"><button type="button" data-movement-sort="type">Tipo ↕</button></th><th data-movement-column="category"><button type="button" data-movement-sort="category">Categoria ↕</button></th><th data-movement-column="account">Conta ou cartão</th><th data-movement-column="method">Pagamento</th><th data-movement-column="status">Situação</th><th data-movement-column="amount"><button type="button" data-movement-sort="amount">Valor ↕</button></th><th>Ações</th></tr></thead><tbody id="movementRows"></tbody></table></div>
+            <div class="movement-mobile-list" id="movementMobileList"></div>
+            <div class="movement-empty" id="movementEmpty" hidden><div aria-hidden="true">↗</div><h2>Nenhuma movimentação encontrada</h2><p>Altere os filtros ou cadastre uma receita, despesa ou transferência.</p><button class="primary" type="button" onclick="openMovementModal('Saída')">＋ Novo lançamento</button></div>
+            <div class="movement-pagination" id="movementPagination"></div>
           </div>
+          <details class="movement-maintenance"><summary>Categorias, contas, exportação e backup</summary><div class="movement-maintenance-grid">
+            <section class="movement-maintenance-card"><h2>Categorias</h2><form id="movementCategoryForm"><label>Nome<input name="name" type="text" maxlength="40" required></label><label>Ícone<input name="icon" type="text" maxlength="4" value="•"></label><label>Cor<input name="color" type="color" value="#167c78"></label><label>Subcategorias, separadas por vírgula<input name="subcategories" type="text" placeholder="Ex.: mercado, restaurante"></label><button class="primary" type="submit">Adicionar categoria</button></form><div id="movementCategoryList"></div></section>
+            <section class="movement-maintenance-card"><h2>Contas financeiras</h2><form id="movementAccountForm"><label>Nome da conta<input name="name" type="text" maxlength="40" required placeholder="Ex.: Conta principal"></label><label>Tipo<select name="type"><option value="bank">Conta bancária</option><option value="cash">Dinheiro</option><option value="wallet">Carteira digital</option></select></label><label>Saldo inicial (R$)<input name="initialBalance" type="number" step="0.01" required value="0"></label><button class="primary" type="submit">Adicionar conta</button></form><div id="movementAccountList"></div></section>
+            <section class="movement-maintenance-card"><h2>Exportar e importar</h2><div class="movement-export-actions"><button class="subtlebtn" type="button" data-movement-export="csv">Exportar CSV</button><button class="subtlebtn" type="button" data-movement-export="xls">Exportar Excel</button><button class="subtlebtn" type="button" id="movementBackupExport">Baixar backup completo</button></div><label>Importar CSV ou OFX<input id="movementImportFile" type="file" accept=".csv,.ofx,.qfx,text/csv,application/x-ofx"></label><label>Restaurar backup JSON<input id="movementBackupFile" type="file" accept="application/json,.json"></label><p class="muted">A importação mostra uma prévia e detecta duplicidades antes de salvar.</p><p class="movement-feedback" id="movementMaintenanceFeedback" role="status"></p></section>
+            <section class="movement-maintenance-card"><h2>Preferências da tabela</h2><label class="movement-check"><input id="movementGroupByDateSetting" type="checkbox"> Agrupar por data</label><label class="movement-check"><input id="movementShowValuesSetting" type="checkbox"> Mostrar valores financeiros</label><div id="movementColumnSettings" class="movement-column-settings"></div></section>
+            <section class="movement-maintenance-card"><h2>Recorrências ativas</h2><div id="movementRecurrenceList"></div></section>
+          </div></details>
         </section>
         <section class="section" id="page-cartoes">
           <div class="pageintro">
@@ -799,21 +751,38 @@
           <div><span class="modal-kicker">Novo movimento</span><h2 id="movementModalTitle">Adicionar transação</h2></div>
           <button type="button" class="modal-close" id="closeMovementModal" aria-label="Fechar">×</button>
         </div>
-        <label>Tipo<select name="type"><option>Saída</option><option>Entrada</option></select></label>
-        <label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label>
+        <input name="id" type="hidden" value=""><input name="creditCardId" type="hidden" value=""><input name="recurrenceId" type="hidden" value=""><input name="installmentSeriesId" type="hidden" value="">
+        <label>Tipo<select name="type" id="movementFormType"><option value="Saída">Despesa</option><option value="Entrada">Receita</option><option value="Transferência">Transferência</option></select></label>
         <label>Descrição<input name="description" type="text" maxlength="100" required placeholder="Ex.: mercado, salário"></label>
-        <div class="modal-fields">
-          <label>Categoria<input name="category" type="text" maxlength="50" placeholder="Ex.: alimentação"></label>
-          <label>Data<input name="date" type="date" required></label>
-        </div>
-        <input name="creditCardId" type="hidden" value="">
-        <div class="modal-actions"><button type="button" class="secondary-button" id="cancelMovement">Cancelar</button><button class="primary" type="submit">Salvar lançamento</button></div>
+        <div class="modal-fields"><label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label><label>Data da movimentação<input name="date" type="date" required></label></div>
+        <div class="modal-fields"><label>Vencimento<input name="dueDate" type="date"></label><label id="movementSettledDateLabel">Data de pagamento/recebimento<input name="paidDate" type="date"></label></div>
+        <div class="modal-fields movement-transaction-fields" data-movement-fields="classified"><label>Categoria<select name="category" id="movementCategory"></select></label><label>Subcategoria<select name="subcategory" id="movementSubcategory"><option value="">Sem subcategoria</option></select></label></div>
+        <div class="modal-fields movement-transaction-fields" data-movement-fields="classified"><label>Natureza da despesa<select name="nature"><option value="Variável">Variável</option><option value="Fixa">Fixa</option></select></label><label>Conta financeira<select name="accountId" id="movementAccount"><option value="">Sem conta vinculada</option></select></label></div>
+        <div class="modal-fields movement-transaction-fields" data-movement-fields="classified"><label>Forma de pagamento<select name="paymentMethod" id="movementPaymentMethod"></select></label><label id="movementCardField" hidden>Cartão de crédito<select name="selectedCreditCardId" id="movementCreditCard"><option value="">Selecione um cartão</option></select></label></div>
+        <div class="modal-fields movement-transaction-fields" data-movement-fields="transfer" hidden><label>Conta de origem<select name="transferSourceAccountId" id="movementTransferSource"><option value="">Selecione a conta</option></select></label><label>Conta de destino<select name="destinationAccountId" id="movementTransferDestination"><option value="">Selecione a conta</option></select></label></div>
+        <label class="movement-transaction-fields" data-movement-fields="classified">Situação<select name="status" id="movementFormStatus"><option value="Pago">Pago</option><option value="Recebido">Recebido</option><option value="Pendente">Pendente</option><option value="Agendado">Agendado</option><option value="Cancelado">Cancelado</option></select></label>
+        <div class="movement-transaction-fields" data-movement-fields="expense" id="movementInstallmentFields"><label>Parcelas<input name="installmentCount" type="number" min="1" max="60" step="1" value="1"></label><small>O total será dividido em centavos e as parcelas futuras serão geradas com datas mensais.</small></div>
+        <details class="movement-transaction-fields" data-movement-fields="classified" id="movementRecurrenceFields"><summary>Configurar recorrência</summary><div class="modal-fields"><label>Frequência<select name="recurrenceFrequency"><option value="">Não recorrente</option><option value="daily">Diária</option><option value="weekly">Semanal</option><option value="biweekly">Quinzenal</option><option value="monthly">Mensal</option><option value="bimonthly">Bimestral</option><option value="quarterly">Trimestral</option><option value="semiannual">Semestral</option><option value="annual">Anual</option></select></label><label>Repetições<input name="recurrenceCount" type="number" min="1" max="240" placeholder="Sem limite"></label><label>Data final<input name="recurrenceUntil" type="date"></label><label class="movement-check"><input name="recurrenceUnlimited" type="checkbox"> Repetir sem data final</label></div></details>
+        <label id="movementSeriesScopeField" hidden>Aplicar edição<select name="seriesScope"><option value="this">Somente esta movimentação</option><option value="future">Esta movimentação e as próximas</option><option value="all">Todas da série</option></select></label>
+        <label>Observações<textarea name="notes" rows="2" maxlength="500" placeholder="Detalhes opcionais"></textarea></label>
+        <label class="movement-check"><input name="saveAnother" type="checkbox"> Salvar e adicionar outra</label>
+        <p class="movement-form-feedback" id="movementFormFeedback" role="alert"></p>
+        <div class="modal-actions"><button type="button" class="secondary-button" id="cancelMovement">Cancelar</button><button class="primary" type="submit">Salvar movimentação</button></div>
       </form>
     </dialog>
+    <dialog class="transaction-modal movement-detail-modal" id="movementDetailModal" aria-labelledby="movementDetailTitle"><div class="transaction-form"><div class="modal-heading"><div><span class="modal-kicker">Movimentação</span><h2 id="movementDetailTitle">Detalhes</h2></div><button type="button" class="modal-close" data-close-dialog="movementDetailModal" aria-label="Fechar">×</button></div><div id="movementDetailContent"></div><div class="modal-actions"><button class="secondary-button" type="button" data-close-dialog="movementDetailModal">Fechar</button></div></div></dialog>
+    <dialog class="transaction-modal movement-import-modal" id="movementImportModal" aria-labelledby="movementImportTitle"><div class="transaction-form"><div class="modal-heading"><div><span class="modal-kicker">Importação com prévia</span><h2 id="movementImportTitle">Revisar movimentações</h2></div><button type="button" class="modal-close" data-close-dialog="movementImportModal" aria-label="Fechar">×</button></div><p id="movementImportSummary"></p><div class="tablewrap"><table class="data"><thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th><th>Categoria</th></tr></thead><tbody id="movementImportRows"></tbody></table></div><p class="movement-form-feedback" id="movementImportFeedback"></p><div class="modal-actions"><button class="secondary-button" type="button" data-close-dialog="movementImportModal">Cancelar</button><button class="primary" type="button" id="confirmMovementImport">Importar registros válidos</button></div></div></dialog>
+    <dialog class="transaction-modal movement-series-modal" id="movementSeriesActionModal" aria-labelledby="movementSeriesActionTitle"><div class="transaction-form"><div class="modal-heading"><div><span class="modal-kicker">Série de movimentações</span><h2 id="movementSeriesActionTitle">Confirmar ação</h2></div><button type="button" class="modal-close" data-close-dialog="movementSeriesActionModal" aria-label="Fechar">×</button></div><p id="movementSeriesActionDescription"></p><label>Aplicar a<select id="movementSeriesActionScope"><option value="this">Somente esta movimentação</option><option value="future">Esta movimentação e as próximas</option><option value="all">Todas da série</option></select></label><div class="modal-actions"><button class="secondary-button" type="button" data-close-dialog="movementSeriesActionModal">Cancelar</button><button class="primary" type="button" id="confirmMovementSeriesAction">Confirmar</button></div></div></dialog>
+    <dialog class="transaction-modal" id="creditCardPaymentModal" aria-labelledby="creditCardPaymentTitle"><form class="transaction-form" id="creditCardPaymentForm"><div class="modal-heading"><div><span class="modal-kicker">Pagamento de fatura</span><h2 id="creditCardPaymentTitle">Registrar pagamento</h2></div><button type="button" class="modal-close" data-close-dialog="creditCardPaymentModal" aria-label="Fechar">×</button></div><p id="creditCardPaymentSummary"></p><label>Conta de saída<select name="accountId" id="creditCardPaymentAccount" required></select></label><p class="movement-form-feedback" id="creditCardPaymentFeedback" role="alert"></p><div class="modal-actions"><button class="secondary-button" type="button" data-close-dialog="creditCardPaymentModal">Cancelar</button><button class="primary" type="submit">Registrar pagamento</button></div></form></dialog>
+    <button class="movement-undo-toast" id="movementUndoToast" type="button" hidden></button>
     <button class="budget-toast" id="budgetToast" type="button" aria-live="assertive" hidden></button>
+    <script src="finance-core.js" defer>
+    </script>
     <script src="budget.js" defer>
     </script>
     <script src="cards.js" defer>
+    </script>
+    <script src="movement-center.js" defer>
     </script>
     <script src="app.js" defer>
     </script>

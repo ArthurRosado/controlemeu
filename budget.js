@@ -32,9 +32,11 @@ function ensureMonthlyPlan(month) {
 
 function budgetExpensesForMonth(month) {
   return state.movements.filter((movement) => movement.type === 'Saída'
+    && !movement.isCardPayment
     && typeof movement.date === 'string'
     && movement.date.startsWith(`${month}-`)
-    && Number(movement.amount) > 0);
+    && !['Agendado', 'Cancelado'].includes(movement.status)
+    && FinanceCore.movementCents(movement) > 0);
 }
 
 function summarizeBudgetMonth(month, plan) {
@@ -42,24 +44,26 @@ function summarizeBudgetMonth(month, plan) {
   const categoryTotals = new Map();
   let totalSpent = 0;
   expenses.forEach((movement) => {
-    const amount = Number(movement.amount) || 0;
-    totalSpent += amount;
+    const amountCents = FinanceCore.movementCents(movement);
+    totalSpent += amountCents;
     const key = normalizeBudgetCategory(movement.category);
-    categoryTotals.set(key, (categoryTotals.get(key) || 0) + amount);
+    categoryTotals.set(key, (categoryTotals.get(key) || 0) + amountCents);
   });
 
   const categories = plan.categories.map((category) => ({
     ...category,
-    spent: categoryTotals.get(normalizeBudgetCategory(category.name)) || 0
+    spent: FinanceCore.fromCents(categoryTotals.get(normalizeBudgetCategory(category.name)) || 0)
   }));
+  totalSpent = FinanceCore.fromCents(totalSpent);
   const plannedNames = new Set(plan.categories.map((category) => normalizeBudgetCategory(category.name)));
   const unplanned = new Map();
   expenses.forEach((movement) => {
     const key = normalizeBudgetCategory(movement.category);
     if (plannedNames.has(key)) return;
     const name = String(movement.category || '').trim() || 'Sem categoria';
-    const item = unplanned.get(key) || { name, amount: 0 };
-    item.amount += Number(movement.amount) || 0;
+    const item = unplanned.get(key) || { name, amount: 0, amountCents: 0 };
+    item.amountCents += FinanceCore.movementCents(movement);
+    item.amount = FinanceCore.fromCents(item.amountCents);
     unplanned.set(key, item);
   });
   return { totalSpent, categories, unplanned: [...unplanned.values()] };

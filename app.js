@@ -59,6 +59,11 @@ const initialData = {
   creditCards: [],
   creditCardMonth: '',
   creditCardInvoices: {},
+  accounts: [],
+  categories: [],
+  recurringRules: [],
+  installmentSeries: [],
+  movementSettings: { visibleColumns: ['date', 'description', 'type', 'category', 'account', 'method', 'status', 'amount'], showValues: true, groupByDate: false },
   services: [],
   months: [],
   monthlyPlans: {},
@@ -81,6 +86,11 @@ try {
   state.creditCards ||= [];
   state.creditCardMonth ||= '';
   state.creditCardInvoices ||= {};
+  state.accounts ||= [];
+  state.categories ||= [];
+  state.recurringRules ||= [];
+  state.installmentSeries ||= [];
+  state.movementSettings ||= { visibleColumns: ['date', 'description', 'type', 'category', 'account', 'method', 'status', 'amount'], showValues: true, groupByDate: false };
   state.monthlyPlans ||= {};
   state.budgetSettings = {
     thresholds: [50, 80, 100],
@@ -106,6 +116,8 @@ try {
 } catch (error) {
   state = structuredClone(initialData);
 }
+
+FinanceCore.migrateState(state);
 
 // Converte os dois objetivos do formato antigo para a lista flexível.
 if (!Array.isArray(state.goals.items)) {
@@ -161,22 +173,7 @@ function depositField(arrayName, index, key, value, type = 'text') {
 
 // Atualiza as tabelas com os dados atuais
 function render() {
-  const movementRows = state.movements.map((item, index) => {
-    const linkedCard = state.creditCards.find((card) => card.id === item.creditCardId);
-    const cardName = linkedCard?.name || item.creditCardName || '';
-    return `
-    <tr>
-      <td>${field('date', item.date, 'date')}</td>
-      <td>${field('description', item.description)}</td>
-      <td>${item.creditCardId ? 'Saída (cartão)' : field('type', item.type, 'text', ['Entrada', 'Saída'])}</td>
-      <td>${field('category', item.category)}</td>
-      <td>${cardName ? escapeHtml(cardName) : '—'}</td>
-      <td>${field('amount', item.amount, 'number')}</td>
-      <td><button class="delete" onclick="removeRow('movements', ${index})" aria-label="Remover lançamento">×</button></td>
-    </tr>
-  `;
-  }).join('');
-  document.getElementById('movementRows').innerHTML = movementRows;
+  document.getElementById('movementRows').innerHTML = '';
 
   const debtRows = state.debts.map((item, index) => {
     const remaining = Math.max(0, (Number(item.initial) || 0) - (Number(item.paid) || 0));
@@ -249,6 +246,7 @@ function render() {
   updateDashboard();
   renderBudgetPlanner();
   renderCreditCards();
+  renderMovementCenter();
   renderNavigation();
   renderTabSettings();
 }
@@ -344,7 +342,9 @@ function bindInputs() {
 }
 
 function saveState() {
+  FinanceCore.migrateState(state);
   const newBudgetAlerts = evaluateBudgetAlerts();
+  let storageSaved = true;
   const badge = document.getElementById('saveStatus');
   if (badge) {
     badge.textContent = 'Salvando…';
@@ -354,13 +354,14 @@ function saveState() {
   try {
     localStorage.setItem('meuDinheiroPersonalizado', JSON.stringify(state));
   } catch (error) {
+    storageSaved = false;
     if (badge) badge.textContent = 'Não foi possível salvar';
   }
 
   render();
   const savedBadge = document.getElementById('saveStatus');
   if (savedBadge) {
-    savedBadge.textContent = 'Salvo neste navegador';
+    savedBadge.textContent = storageSaved ? 'Salvo neste navegador' : 'Falha ao salvar neste navegador';
     savedBadge.classList.remove('saving');
   }
   showBudgetToast(newBudgetAlerts);
@@ -397,7 +398,7 @@ function renderGoals() {
     .filter((item) => item.type === 'Entrada' && item.date?.startsWith(monthKey))
     .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   const currentExpenses = state.movements
-    .filter((item) => item.type === 'Saída' && item.date?.startsWith(monthKey))
+    .filter((item) => item.type === 'Saída' && !item.isCardPayment && item.date?.startsWith(monthKey))
     .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   const monthlyIncome = currentIncome || Number(state.profile?.monthlyIncome) || 0;
   const available = Math.max(0, monthlyIncome - currentExpenses);
@@ -467,13 +468,21 @@ function deleteGoal(goalId) {
   saveState();
 }
 
-function openMovementModal() {
+function openMovementModal(type = 'Saída') {
   const modal = document.getElementById('movementModal');
   const form = document.getElementById('movementForm');
   form.reset();
   form.elements.type.disabled = false;
+  form.elements.type.value = type;
   form.elements.creditCardId.value = '';
   form.elements.date.value = todayISO();
+  form.elements.paidDate.value = todayISO();
+  form.elements.category.value = type === 'Entrada'
+    ? (state.categories.find((item) => item.active !== false && item.name === 'Renda')?.name || '')
+    : (state.categories.find((item) => item.active !== false)?.name || '');
+  form.elements.status.value = type === 'Entrada' ? 'Recebido' : 'Pago';
+  form.elements.paymentMethod.value = '';
+  if (typeof movementSetFormType === 'function') movementSetFormType();
   document.getElementById('movementModalTitle').textContent = 'Adicionar transação';
   if (typeof modal.showModal === 'function') {
     modal.showModal();
@@ -490,7 +499,11 @@ function openCardPurchaseModal(cardId) {
   const form = document.getElementById('movementForm');
   form.elements.creditCardId.value = card.id;
   form.elements.type.value = 'Saída';
+  form.elements.paymentMethod.value = 'Cartão de crédito';
+  form.elements.selectedCreditCardId.value = card.id;
+  form.elements.category.value = state.categories.find((item) => item.active !== false)?.name || '';
   form.elements.type.disabled = true;
+  if (typeof movementSetFormType === 'function') movementSetFormType();
   document.getElementById('movementModalTitle').textContent = `Compra em ${card.name}`;
   form.elements.description.focus();
 }
@@ -507,11 +520,11 @@ function closeMovementModal() {
 // Recalcula indicadores e gráficos do painel
 function updateDashboard() {
   const income = state.movements
-    .filter((item) => item.type === 'Entrada')
-    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    .filter((item) => item.type === 'Entrada' && !['Cancelado', 'Agendado'].includes(item.status))
+    .reduce((sum, item) => sum + FinanceCore.movementAmount(item), 0);
   const expenses = state.movements
-    .filter((item) => item.type === 'Saída')
-    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    .filter((item) => item.type === 'Saída' && !item.isCardPayment && !['Cancelado', 'Agendado'].includes(item.status))
+    .reduce((sum, item) => sum + FinanceCore.movementAmount(item), 0);
   const debt = state.debts
     .reduce((sum, item) => sum + Math.max(0, (Number(item.initial) || 0) - (Number(item.paid) || 0)), 0);
   const paidDebt = state.debts.reduce((sum, item) => sum + (Number(item.paid) || 0), 0);
@@ -686,31 +699,6 @@ document.getElementById('goalCards').addEventListener('change', (event) => {
   saveState();
 });
 
-document.getElementById('movementForm').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const values = new FormData(form);
-  const requestedCardId = String(values.get('creditCardId') || '');
-  const creditCard = state.creditCards.find((card) => card.id === requestedCardId);
-  if (creditCard) {
-    const invoiceMonth = String(values.get('date') || '').slice(0, 7);
-    state.creditCardInvoices[creditCard.id] ||= {};
-    if (state.creditCardInvoices[creditCard.id][invoiceMonth]?.paid) {
-      state.creditCardInvoices[creditCard.id][invoiceMonth] = { paid: false, paidAt: '' };
-    }
-  }
-  state.movements.push({
-    date: values.get('date'),
-    description: String(values.get('description')).trim(),
-    type: creditCard ? 'Saída' : values.get('type'),
-    category: String(values.get('category')).trim(),
-    amount: Number(values.get('amount')) || 0,
-    ...(creditCard ? { creditCardId: creditCard.id, creditCardName: creditCard.name } : {})
-  });
-  saveState();
-  closeMovementModal();
-  form.reset();
-});
 document.getElementById('closeMovementModal').addEventListener('click', closeMovementModal);
 document.getElementById('cancelMovement').addEventListener('click', closeMovementModal);
 document.getElementById('movementModal').addEventListener('click', (event) => {

@@ -30,6 +30,18 @@ O gráfico de pizza **Gastos por categoria** resume as despesas do mês selecion
 
 ## Como usar
 
+### Central de movimentações
+
+A aba **Movimentos** reúne receitas, despesas e transferências por mês, com filtros por período, categoria, conta, cartão, forma de pagamento, status e valor. O cadastro aceita despesas parceladas e recorrências, e cada registro pode ser editado, duplicado, liquidado, cancelado ou excluído com opção de desfazer. Categorias e contas podem ser mantidas na própria página.
+
+Contas têm saldo inicial e o saldo disponível considera apenas lançamentos liquidados; pendências entram na projeção. Transferências atualizam as duas contas sem alterar receitas ou despesas. Ao pagar uma fatura, escolha a conta de saída: o sistema registra o débito bancário e o exclui de despesas e do orçamento, pois as compras já foram contabilizadas uma vez.
+
+As exportações consideram os filtros atuais. CSV e OFX podem ser importados com prévia e detecção de duplicidades; o backup JSON inclui todos os dados que estão no navegador. A restauração substitui os dados locais atuais. O armazenamento continua sendo o `localStorage` deste navegador, sem sincronização entre dispositivos.
+
+Os valores de movimentações são normalizados em centavos inteiros e os registros antigos recebem identificadores e status durante a migração automática. Testes de regras financeiras podem ser executados com `node --test tests/finance-core.test.js`.
+
+Limitações atuais: comprovantes não são anexados porque o projeto não tem armazenamento de arquivos; os lançamentos parcelados são mensais e as faturas usam o mês da compra, sem cálculo de ciclo de fechamento. A importação aceita colunas CSV reconhecíveis e OFX padrão, sem editor de mapeamento de colunas.
+
 1. Abra o site pelo [GitHub Pages](https://arthurrosado.github.io/controlemeu/) ou abra `index.html` localmente em um navegador atualizado.
 2. Na primeira abertura, preencha a configuração inicial e selecione **Começar**.
 3. Use as abas para registrar ou editar seus dados.

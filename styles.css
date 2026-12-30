@@ -793,6 +793,98 @@ button {
   display:block
 }
 
+/* Central de movimentações */
+[hidden] { display:none !important }
+.movement-period-toolbar,.movement-month-control,.movement-create-actions,.movement-fast-filters,.movement-quick-types,.movement-list-heading,.movement-bulk-actions,.movement-mobile-card-top,.movement-mobile-card-bottom { display:flex; align-items:center; gap:10px }
+.movement-period-toolbar { justify-content:space-between; flex-wrap:wrap; margin:16px 0 }
+.movement-month-control { flex-wrap:wrap }
+.movement-month-control label,.movement-filter-row label,.movement-filter-grid label,.movement-maintenance-card label { display:grid; gap:6px; color:var(--muted); font-size:.83rem }
+.movement-indicators { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:16px 0 }
+.movement-indicator { display:grid; gap:8px; min-width:0; padding:15px; border:1px solid var(--line); border-radius:14px; background:var(--white); box-shadow:var(--shadow-sm,0 3px 10px #172c3510) }
+.movement-indicator span { color:var(--muted); font-size:.8rem }
+.movement-indicator strong { font-size:1.05rem; overflow-wrap:anywhere }
+.movement-commitment { padding:14px 16px; margin:12px 0 18px; border:1px solid var(--line); border-radius:14px; background:var(--white) }
+.movement-commitment>div:first-child { display:flex; justify-content:space-between; gap:12px }
+.movement-commitment-track { height:9px; margin:10px 0 6px; overflow:hidden; border-radius:20px; background:var(--line) }
+.movement-commitment-track i { display:block; height:100%; border-radius:inherit; background:#258f70; transition:width .2s ease }
+.movement-commitment-track[data-level="medium"] i { background:#d59a24 }
+.movement-commitment-track[data-level="high"] i { background:#cc4e4e }
+.movement-commitment small,.movement-list-heading span,.movement-record-description small,.movement-category-icon+span small { display:block; color:var(--muted); font-size:.78rem }
+.movement-summary { margin:0 0 18px; padding:11px 14px; border:1px solid var(--line); border-radius:12px; background:var(--white) }
+.movement-summary summary { cursor:pointer; font-weight:650 }
+.movement-summary>div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; padding-top:12px }
+.movement-summary>div>div { display:grid; gap:4px; padding:9px; border-radius:9px; background:var(--surface-soft,#f2f5f5) }
+.movement-summary span { color:var(--muted); font-size:.77rem }
+.movement-summary strong { font-size:.88rem; overflow-wrap:anywhere }
+.movement-card { padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--white) }
+.movement-fast-filters { justify-content:space-between; flex-wrap:wrap }
+.movement-quick-types { flex-wrap:wrap }
+.movement-quick-types button { padding:8px 12px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--ink); cursor:pointer }
+.movement-quick-types button.active { background:var(--teal); border-color:var(--teal); color:#fff }
+.movement-search { display:flex; align-items:center; gap:8px; min-width:min(340px,100%); padding:0 11px; border:1px solid var(--line); border-radius:10px }
+.movement-search input { min-width:0; border:0; outline:0; background:transparent; color:var(--ink) }
+.movement-filter-row,.movement-filter-grid { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin:14px 0 }
+.movement-filter-row select,.movement-filter-grid input,.movement-filter-grid select,.movement-bulk-actions select { min-height:38px; padding:7px 9px; border:1px solid var(--line); border-radius:9px; background:var(--white); color:var(--ink) }
+.movement-advanced-filters { padding:10px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line) }
+.movement-advanced-filters summary,.movement-maintenance>summary { cursor:pointer; font-weight:650 }
+.movement-filter-grid { display:grid; grid-template-columns:repeat(5,minmax(120px,1fr)) }
+.movement-list-heading { justify-content:space-between; flex-wrap:wrap; margin:17px 0 10px }
+.movement-list-heading>div { display:grid; gap:4px }
+.movement-group-toggle,.movement-check { display:flex!important; align-items:center; gap:7px; color:var(--muted) }
+.movement-table { width:100%; border-collapse:collapse }
+.movement-table th,.movement-table td { vertical-align:middle }
+.movement-table th button { padding:0; border:0; background:none; color:inherit; font:inherit; font-weight:650; cursor:pointer }
+.movement-value-cell,.movement-table th:nth-last-child(2) { text-align:right }
+.movement-amount { white-space:nowrap }
+.movement-amount.positive,.movement-indicator .positive { color:#258f70 }
+.movement-amount.negative,.movement-indicator .negative { color:#c44d50 }
+.movement-category-icon { display:inline-grid; place-items:center; width:27px; height:27px; margin-right:7px; border-radius:9px; color:var(--category-color); background:color-mix(in srgb,var(--category-color) 14%,transparent); vertical-align:middle }
+.movement-status { display:inline-block; padding:4px 8px; border-radius:999px; background:#dcefe7; color:#247451; font-size:.76rem; white-space:nowrap }
+.movement-status[data-status="Pendente"],.movement-status[data-status="Atrasado"] { background:#fff0cf; color:#8a5b00 }
+.movement-status[data-status="Atrasado"] { background:#fbe0df; color:#a52d2d }
+.movement-status[data-status="Agendado"] { background:#e2edff; color:#315a9e }
+.movement-status[data-status="Cancelado"] { background:#e9ebed; color:#646b70 }
+.movement-row-actions { position:relative }
+.movement-row-actions summary { list-style:none; cursor:pointer; font-size:1.2rem; text-align:center }
+.movement-row-actions summary::-webkit-details-marker { display:none }
+.movement-row-actions>div { position:absolute; z-index:5; right:0; top:100%; display:grid; min-width:190px; padding:5px; border:1px solid var(--line); border-radius:10px; background:var(--white); box-shadow:0 8px 28px #10182025 }
+.movement-row-actions button { padding:8px; border:0; border-radius:6px; background:transparent; color:var(--ink); text-align:left; cursor:pointer }
+.movement-row-actions button:hover { background:var(--surface-soft,#f2f5f5) }
+.movement-action-danger { color:#bb3e42!important }
+.movement-date-group th { padding:10px; background:var(--surface-soft,#f2f5f5); text-align:left }
+.movement-pagination { display:flex; justify-content:center; align-items:center; gap:12px; padding:16px }
+.movement-mobile-list { display:none }
+.movement-empty { padding:45px 18px; text-align:center }
+.movement-empty>div { font-size:2rem; color:var(--teal) }
+.movement-empty p,.movement-maintenance-card .muted { color:var(--muted) }
+.movement-bulk-actions { flex-wrap:wrap; padding:10px 0 }
+.movement-maintenance { margin-top:14px; padding:15px; border:1px solid var(--line); border-radius:14px; background:var(--white) }
+.movement-maintenance-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px }
+.movement-maintenance-card { min-width:0; padding:14px; border:1px solid var(--line); border-radius:12px }
+.movement-maintenance-card h2 { margin-top:0; font-size:1.05rem }
+.movement-maintenance-card form { display:grid; gap:10px }
+.movement-manager-row { display:grid; grid-template-columns:1fr 70px 80px 1.3fr auto; align-items:end; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line) }
+.movement-manager-row input { width:100%; min-width:0 }
+.movement-account-row { grid-template-columns:1fr 130px 1fr auto }
+.movement-export-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px }
+.movement-column-settings { display:grid; grid-template-columns:repeat(2,1fr); gap:7px; margin-top:10px }
+.movement-recurring-rule { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 0; border-bottom:1px solid var(--line) }
+.movement-recurring-rule>div { flex:1; min-width:120px }
+.movement-recurring-rule small { display:block; color:var(--muted) }
+.movement-mobile-card { display:grid; gap:9px; padding:13px; margin:9px 0; border:1px solid var(--line); border-radius:12px; background:var(--white) }
+.movement-mobile-card-top,.movement-mobile-card-bottom { justify-content:space-between; flex-wrap:wrap }
+.movement-mobile-card-title { font-weight:650 }
+.movement-mobile-card-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--muted); font-size:.85rem }
+.movement-detail-list { display:grid; gap:0 }
+.movement-detail-list>div { display:grid; grid-template-columns:130px 1fr; gap:12px; padding:9px 0; border-bottom:1px solid var(--line) }
+.movement-detail-list dt { color:var(--muted) }
+.movement-detail-list dd { margin:0; overflow-wrap:anywhere }
+.movement-undo-toast { position:fixed; z-index:30; bottom:18px; left:50%; transform:translateX(-50%); padding:12px 18px; border:0; border-radius:12px; background:#193c3d; color:white; box-shadow:0 8px 28px #0004; cursor:pointer }
+.movement-form-feedback[data-error="true"] { color:#b33b3d }
+@media(max-width:1000px) { .movement-indicators { grid-template-columns:repeat(2,minmax(0,1fr)) }.movement-filter-grid { grid-template-columns:repeat(3,minmax(120px,1fr)) }.movement-summary>div { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:700px) { .movement-create-actions { width:100%; flex-wrap:wrap }.movement-create-actions button { flex:1 }.movement-search { width:100%; min-width:0 }.movement-filter-grid { grid-template-columns:repeat(2,minmax(110px,1fr)) }.movement-maintenance-grid { grid-template-columns:1fr }.movement-manager-row,.movement-account-row { grid-template-columns:1fr 1fr }.movement-table-wrap { display:none }.movement-mobile-list:not([hidden]) { display:block }.movement-card { padding:12px }.movement-indicator { padding:12px }.movement-indicator strong { font-size:.92rem } }
+@media(max-width:400px) { .movement-indicators { gap:7px }.movement-indicator { padding:10px }.movement-create-actions button { flex-basis:100% }.movement-detail-list>div { grid-template-columns:1fr; gap:3px } }
+
 .side {
   position:sticky;
   top:0;

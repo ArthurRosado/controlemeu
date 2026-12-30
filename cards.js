@@ -1,4 +1,5 @@
 const MAX_CREDIT_CARDS = 5;
+let pendingCardInvoicePayment = null;
 
 function safeCreditCardColor(value) {
   return /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : '#6b2fa1';
@@ -16,13 +17,14 @@ function creditCardMovements(month) {
     && movement.creditCardId
     && typeof movement.date === 'string'
     && movement.date.startsWith(`${month}-`)
-    && Number(movement.amount) > 0);
+    && !['Cancelado', 'Agendado'].includes(movement.status)
+    && FinanceCore.movementCents(movement) > 0);
 }
 
 function creditCardSpend(cardId, month) {
   return creditCardMovements(month)
     .filter((movement) => movement.creditCardId === cardId)
-    .reduce((sum, movement) => sum + (Number(movement.amount) || 0), 0);
+    .reduce((sum, movement) => sum + FinanceCore.movementCents(movement), 0) / 100;
 }
 
 function creditCardInvoiceIsPaid(cardId, month) {
@@ -33,7 +35,15 @@ function creditCardOutstanding(cardId) {
   const months = new Set(state.movements
     .filter((movement) => movement.type === 'Saída' && movement.creditCardId === cardId && typeof movement.date === 'string')
     .map((movement) => movement.date.slice(0, 7)));
-  return [...months].reduce((sum, month) => sum + (creditCardInvoiceIsPaid(cardId, month) ? 0 : creditCardSpend(cardId, month)), 0);
+  return [...months].reduce((sum, month) => {
+    const paid = state.movements.filter((movement) => movement.isCardPayment && movement.cardInvoiceCardId === cardId
+      && movement.cardInvoiceMonth === month && movement.status !== 'Cancelado')
+      .reduce((total, movement) => total + FinanceCore.movementCents(movement), 0);
+    const hasPaymentRecord = state.movements.some((movement) => movement.isCardPayment && movement.cardInvoiceCardId === cardId && movement.cardInvoiceMonth === month);
+    const remaining = hasPaymentRecord ? Math.max(0, FinanceCore.toCents(creditCardSpend(cardId, month)) - paid)
+      : creditCardInvoiceIsPaid(cardId, month) ? 0 : FinanceCore.toCents(creditCardSpend(cardId, month));
+    return sum + remaining / 100;
+  }, 0);
 }
 
 function creditCardDueDate(month, dueDay) {
@@ -66,7 +76,7 @@ function renderCreditCards() {
   monthInput.value = month;
 
   const purchases = creditCardMovements(month);
-  const totalSpent = purchases.reduce((sum, movement) => sum + (Number(movement.amount) || 0), 0);
+  const totalSpent = purchases.reduce((sum, movement) => sum + FinanceCore.movementCents(movement), 0) / 100;
   const totalLimit = state.creditCards.reduce((sum, card) => sum + (Number(card.limit) || 0), 0);
   const totalOutstanding = state.creditCards.reduce((sum, card) => sum + creditCardOutstanding(card.id), 0);
   const totalAvailable = totalLimit - totalOutstanding;
@@ -162,9 +172,10 @@ function renderCreditCardChart(month) {
     const existing = groups.get(id) || {
       name: card?.name || movement.creditCardName || 'Cartão removido',
       color: safeCreditCardColor(card?.color || '#87949a'),
-      amount: 0
+      amountCents: 0
     };
-    existing.amount += Number(movement.amount) || 0;
+    existing.amountCents += FinanceCore.movementCents(movement);
+    existing.amount = existing.amountCents / 100;
     groups.set(id, existing);
   });
   const entries = [...groups.values()].sort((a, b) => b.amount - a.amount);
@@ -197,7 +208,7 @@ function renderCreditCardPurchases(month) {
   const movements = creditCardMovements(month).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   body.innerHTML = movements.length ? movements.map((movement) => {
     const card = state.creditCards.find((entry) => entry.id === movement.creditCardId);
-    return `<tr><td>${movement.date ? new Date(`${movement.date}T12:00:00`).toLocaleDateString('pt-BR') : '—'}</td><td>${escapeHtml(card?.name || movement.creditCardName || 'Cartão removido')}</td><td>${escapeHtml(movement.description)}</td><td>${escapeHtml(movement.category || 'Sem categoria')}</td><td>${brl(movement.amount)}</td></tr>`;
+    return `<tr><td>${movement.date ? new Date(`${movement.date}T12:00:00`).toLocaleDateString('pt-BR') : '—'}</td><td>${escapeHtml(card?.name || movement.creditCardName || 'Cartão removido')}</td><td>${escapeHtml(movement.description)}</td><td>${escapeHtml(movement.category || 'Sem categoria')}</td><td>${brl(FinanceCore.movementAmount(movement))}</td></tr>`;
   }).join('') : '<tr><td colspan="5" class="empty">Nenhuma compra em cartão registrada neste mês.</td></tr>';
 }
 
@@ -280,10 +291,28 @@ document.getElementById('creditCardGrid').addEventListener('click', (event) => {
   const invoiceButton = event.target.closest('[data-credit-card-invoice-card]');
   if (invoiceButton) {
     const { creditCardInvoiceCard: cardId, creditCardInvoiceMonth: month } = invoiceButton.dataset;
-    state.creditCardInvoices[cardId] ||= {};
-    const paid = creditCardInvoiceIsPaid(cardId, month);
-    state.creditCardInvoices[cardId][month] = { paid: !paid, paidAt: paid ? '' : new Date().toISOString() };
-    saveState();
+    if (creditCardInvoiceIsPaid(cardId, month)) {
+      if (!confirm('Reabrir esta fatura e cancelar o lançamento de pagamento vinculado?')) return;
+      state.movements.filter((item) => item.isCardPayment && item.cardInvoiceCardId === cardId && item.cardInvoiceMonth === month && item.status !== 'Cancelado')
+        .forEach((item) => { item.status = 'Cancelado'; });
+      state.creditCardInvoices[cardId][month] = { paid: false, paidAt: '' };
+      saveState();
+      return;
+    }
+    const card = state.creditCards.find((item) => item.id === cardId);
+    const totalCents = creditCardMovements(month).filter((item) => item.creditCardId === cardId).reduce((sum, item) => sum + FinanceCore.movementCents(item), 0);
+    const alreadyPaidCents = state.movements.filter((item) => item.isCardPayment && item.cardInvoiceCardId === cardId && item.cardInvoiceMonth === month && item.status !== 'Cancelado').reduce((sum, item) => sum + FinanceCore.movementCents(item), 0);
+    const amountCents = Math.max(0, totalCents - alreadyPaidCents);
+    if (!card || amountCents <= 0) return;
+    pendingCardInvoicePayment = { cardId, month, amountCents };
+    const accountSelect = document.getElementById('creditCardPaymentAccount');
+    const accounts = state.accounts.filter((item) => item.active !== false);
+    accountSelect.innerHTML = `<option value="">Selecione uma conta</option>${accounts.map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`).join('')}`;
+    document.getElementById('creditCardPaymentSummary').textContent = `Registrar ${brl(amountCents / 100)} de pagamento para a fatura de ${card.name}.`;
+    document.getElementById('creditCardPaymentFeedback').textContent = accounts.length ? '' : 'Cadastre uma conta financeira na aba Movimentos antes de pagar a fatura.';
+    const submit = document.querySelector('#creditCardPaymentForm button[type="submit"]');
+    submit.disabled = accounts.length === 0;
+    document.getElementById('creditCardPaymentModal').showModal();
     return;
   }
   const deleteButton = event.target.closest('[data-credit-card-delete]');
@@ -291,5 +320,29 @@ document.getElementById('creditCardGrid').addEventListener('click', (event) => {
   const card = state.creditCards.find((item) => item.id === deleteButton.dataset.creditCardDelete);
   if (!card || !window.confirm(`Excluir ${card.name}? As compras registradas continuam em Movimentos.`)) return;
   state.creditCards = state.creditCards.filter((item) => item.id !== card.id);
+  saveState();
+});
+
+document.getElementById('creditCardPaymentForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!pendingCardInvoicePayment) return;
+  const accountId = event.currentTarget.elements.accountId.value;
+  const card = state.creditCards.find((item) => item.id === pendingCardInvoicePayment.cardId);
+  if (!accountId || !state.accounts.some((item) => item.id === accountId) || !card) {
+    document.getElementById('creditCardPaymentFeedback').textContent = 'Selecione uma conta cadastrada.';
+    return;
+  }
+  const [dueDay, dueMonth, dueYear] = creditCardDueDate(pendingCardInvoicePayment.month, card.dueDay).split('/');
+  const dueDate = `${dueYear}-${dueMonth}-${dueDay}`;
+  state.movements.push({ id: FinanceCore.uniqueId('card-payment'), type: 'Saída', description: `Pagamento da fatura ${card.name}`,
+    date: todayISO(), dueDate, paidDate: todayISO(), amountCents: pendingCardInvoicePayment.amountCents,
+    amount: FinanceCore.fromCents(pendingCardInvoicePayment.amountCents), status: 'Pago', category: 'Outros', nature: 'Fixa',
+    accountId, paymentMethod: 'Transferência bancária', isCardPayment: true,
+    cardInvoiceCardId: card.id, cardInvoiceMonth: pendingCardInvoicePayment.month, notes: 'Liquidação da fatura; compras já contabilizadas.' });
+  state.creditCardInvoices[card.id] ||= {};
+  state.creditCardInvoices[card.id][pendingCardInvoicePayment.month] = { paid: true, paidAt: new Date().toISOString() };
+  pendingCardInvoicePayment = null;
+  document.getElementById('creditCardPaymentModal').close();
+  event.currentTarget.reset();
   saveState();
 });
