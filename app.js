@@ -51,12 +51,11 @@ const initialData = {
   name: '',
   setupComplete: false,
   profile: {},
-  goals: { reserve: 0, moto: 0, reserveName: '', motoName: '' },
+  goals: { items: [] },
+  goalDeposits: [],
   movements: [],
   debts: [],
   services: [],
-  savings: [],
-  moto: [],
   months: [],
   navigation: { labels: {}, hidden: {}, order: NAV_ITEMS.map((item) => item.id) }
 };
@@ -67,8 +66,7 @@ try {
   const savedState = localStorage.getItem('meuDinheiroPersonalizado');
   state = savedState ? JSON.parse(savedState) : structuredClone(initialData);
   state.goals ||= { reserve: 0, moto: 0, reserveName: '', motoName: '' };
-  state.goals.reserveName ||= '';
-  state.goals.motoName ||= '';
+  state.goalDeposits ||= [];
   state.name ||= '';
   state.profile ||= {};
   state.setupComplete ||= false;
@@ -81,6 +79,27 @@ try {
 } catch (error) {
   state = structuredClone(initialData);
 }
+
+// Converte os dois objetivos do formato antigo para a lista flexível.
+if (!Array.isArray(state.goals.items)) {
+  const oldGoals = state.goals;
+  const oldSavings = Array.isArray(state.savings) ? state.savings : [];
+  const oldMoto = Array.isArray(state.moto) ? state.moto : [];
+  const items = [];
+  if (oldGoals.reserveName || Number(oldGoals.reserve) || oldSavings.length) {
+    items.push({ id: 'goal-primary', name: oldGoals.reserveName || 'Objetivo principal', target: Number(oldGoals.reserve) || 0, months: 12 });
+  }
+  if (oldGoals.motoName || Number(oldGoals.moto) || oldMoto.length) {
+    items.push({ id: 'goal-secondary', name: oldGoals.motoName || 'Segundo objetivo', target: Number(oldGoals.moto) || 0, months: 12 });
+  }
+  state.goals = { items };
+  state.goalDeposits = [
+    ...oldSavings.map((item) => ({ ...item, goalId: 'goal-primary' })),
+    ...oldMoto.map((item) => ({ ...item, goalId: 'goal-secondary' }))
+  ];
+}
+state.goals.items ||= [];
+state.goalDeposits ||= [];
 
 // Formatação e criação de campos
 const brl = (value) => new Intl.NumberFormat('pt-BR', {
@@ -163,19 +182,18 @@ function render() {
     : '<tr><td colspan="9" class="empty">Seus atendimentos aparecem aqui. Adicione o primeiro quando quiser.</td></tr>';
   document.getElementById('serviceRows').innerHTML = serviceRows;
 
-  const deposits = [
-    ...state.savings.map((item, index) => ({ ...item, bucket: state.goals.reserveName || 'Objetivo 1', arrayName: 'savings', index })),
-    ...state.moto.map((item, index) => ({ ...item, bucket: state.goals.motoName || 'Objetivo 2', arrayName: 'moto', index }))
-  ];
-  const depositRows = deposits.map((item) => `
+  const depositRows = state.goalDeposits.map((item, index) => {
+    const goal = state.goals.items.find((entry) => entry.id === item.goalId);
+    return `
     <tr>
-      <td>${depositField(item.arrayName, item.index, 'date', item.date, 'date')}</td>
-      <td>${escapeHtml(item.bucket)}</td>
-      <td>${depositField(item.arrayName, item.index, 'note', item.note)}</td>
-      <td>${depositField(item.arrayName, item.index, 'amount', item.amount, 'number')}</td>
-      <td><button class="delete" onclick="removeRow('${item.arrayName}', ${item.index})" aria-label="Remover depósito">×</button></td>
+      <td>${depositField('goalDeposits', index, 'date', item.date, 'date')}</td>
+      <td>${escapeHtml(goal?.name || 'Meta removida')}</td>
+      <td>${depositField('goalDeposits', index, 'note', item.note)}</td>
+      <td>${depositField('goalDeposits', index, 'amount', item.amount, 'number')}</td>
+      <td><button class="delete" onclick="removeRow('goalDeposits', ${index})" aria-label="Remover depósito">×</button></td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
   document.getElementById('savingRows').innerHTML = depositRows || '<tr><td colspan="5" class="empty">Nenhum depósito registrado ainda.</td></tr>';
 
   const monthRows = state.months.map((item) => {
@@ -315,12 +333,6 @@ function addRow(listName) {
   if (listName === 'services') {
     state.services.push({ date: new Date().toISOString().slice(0, 10), client: '', work: '', amount: '', cost: '', travel: '', status: 'Pendente' });
   }
-  if (listName === 'savings') {
-    state.savings.push({ date: new Date().toISOString().slice(0, 10), note: '', amount: '' });
-  }
-  if (listName === 'moto') {
-    state.moto.push({ date: new Date().toISOString().slice(0, 10), note: '', amount: '' });
-  }
   if (listName === 'months') {
     state.months.push({ month: '', salary: '', extra: '', expenses: '', debt: '', saved: '' });
   }
@@ -331,6 +343,93 @@ function addRow(listName) {
 function removeRow(listName, index) {
   state[listName].splice(index, 1);
   saveState();
+}
+
+function renderGoals() {
+  const container = document.getElementById('goalCards');
+  if (!container) return;
+  const monthKey = todayISO().slice(0, 7);
+  const currentIncome = state.movements
+    .filter((item) => item.type === 'Entrada' && item.date?.startsWith(monthKey))
+    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const currentExpenses = state.movements
+    .filter((item) => item.type === 'Saída' && item.date?.startsWith(monthKey))
+    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const monthlyIncome = currentIncome || Number(state.profile?.monthlyIncome) || 0;
+  const available = Math.max(0, monthlyIncome - currentExpenses);
+
+  if (!state.goals.items.length) {
+    container.innerHTML = '<div class="card empty goal-empty">Você ainda não criou metas. Use o formulário acima para adicionar a primeira.</div>';
+    return;
+  }
+
+  container.innerHTML = state.goals.items.map((goal) => {
+    const saved = state.goalDeposits
+      .filter((item) => item.goalId === goal.id)
+      .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const target = Number(goal.target) || 0;
+    const remaining = Math.max(0, target - saved);
+    const months = Math.max(1, Number(goal.months) || 1);
+    const monthlyNeeded = remaining / months;
+    const percent = target ? Math.min(100, 100 * saved / target) : 0;
+    const incomeShare = monthlyIncome ? monthlyNeeded / monthlyIncome * 100 : 0;
+    const fitMessage = monthlyIncome
+      ? `Renda usada: ${brl(monthlyIncome)}/mês; despesas registradas neste mês: ${brl(currentExpenses)}. ${monthlyNeeded <= available ? 'A parcela cabe no saldo estimado após essas despesas.' : 'A parcela supera o saldo estimado após essas despesas.'}`
+      : 'Registre uma entrada mensal para comparar essa parcela com sua renda.';
+    return `
+      <article class="card goal-card">
+        <div class="goal-card-top"><h2>${escapeHtml(goal.name || 'Meta sem nome')}</h2><span class="badge">${Math.round(percent)}% concluído</span></div>
+        <div class="goal-card-fields">
+          <label>Nome<input type="text" maxlength="60" data-goal-id="${escapeHtml(goal.id)}" data-goal-field="name" value="${escapeHtml(goal.name)}"></label>
+          <label>Valor desejado (R$)<input type="number" min="0.01" step="0.01" data-goal-id="${escapeHtml(goal.id)}" data-goal-field="target" value="${escapeHtml(goal.target)}"></label>
+          <label>Prazo (meses)<input type="number" min="1" step="1" data-goal-id="${escapeHtml(goal.id)}" data-goal-field="months" value="${months}"></label>
+        </div>
+        <div class="prog"><div class="progtext"><span>Guardado <strong>${brl(saved)}</strong></span><span>Falta <strong>${brl(remaining)}</strong></span></div><div class="bar"><i style="width:${percent}%"></i></div></div>
+        <div class="goal-monthly">Para chegar em ${months} meses, guarde <strong>${brl(monthlyNeeded)} por mês</strong>. Isso equivale a ${monthlyIncome ? `${incomeShare.toFixed(1)}% da renda mensal de ${brl(monthlyIncome)}` : 'uma parte da renda mensal ainda não informada'}. ${fitMessage}</div>
+        <div class="goal-card-actions"><button class="primary" type="button" onclick="addGoalDeposit('${escapeHtml(goal.id)}')">＋ Registrar depósito</button><button class="goal-delete" type="button" onclick="deleteGoal('${escapeHtml(goal.id)}')">Excluir meta</button></div>
+      </article>
+    `;
+  }).join('');
+}
+
+function createGoal() {
+  const nameInput = document.getElementById('newGoalName');
+  const amountInput = document.getElementById('newGoalAmount');
+  const monthsInput = document.getElementById('newGoalMonths');
+  const name = nameInput.value.trim();
+  const target = Number(amountInput.value);
+  const months = Number(monthsInput.value);
+  if (!name || !(target > 0) || !(months > 0)) {
+    (!name ? nameInput : !(target > 0) ? amountInput : monthsInput).focus();
+    return;
+  }
+  state.goals.items.push({ id: `goal-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name, target, months: Math.round(months) });
+  nameInput.value = '';
+  amountInput.value = '';
+  monthsInput.value = '12';
+  saveState();
+}
+
+function addGoalDeposit(goalId) {
+  state.goalDeposits.push({ goalId, date: todayISO(), note: '', amount: '' });
+  saveState();
+  showPage('metas');
+  document.getElementById('savingRows').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function deleteGoal(goalId) {
+  state.goals.items = state.goals.items.filter((goal) => goal.id !== goalId);
+  state.goalDeposits = state.goalDeposits.filter((item) => item.goalId !== goalId);
+  saveState();
+}
+
+function openMovementModal() {
+  const modal = document.getElementById('movementModal');
+  const form = document.getElementById('movementForm');
+  form.reset();
+  form.elements.date.value = todayISO();
+  modal.showModal();
+  form.elements.amount.focus();
 }
 
 // Recalcula indicadores e gráficos do painel
@@ -344,8 +443,11 @@ function updateDashboard() {
   const debt = state.debts
     .reduce((sum, item) => sum + Math.max(0, (Number(item.initial) || 0) - (Number(item.paid) || 0)), 0);
   const paidDebt = state.debts.reduce((sum, item) => sum + (Number(item.paid) || 0), 0);
-  const reserve = state.savings.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-  const moto = state.moto.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const firstGoal = state.goals.items[0];
+  const secondGoal = state.goals.items[1];
+  const allSaved = state.goalDeposits.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const reserve = firstGoal ? state.goalDeposits.filter((item) => item.goalId === firstGoal.id).reduce((sum, item) => sum + (Number(item.amount) || 0), 0) : 0;
+  const moto = secondGoal ? state.goalDeposits.filter((item) => item.goalId === secondGoal.id).reduce((sum, item) => sum + (Number(item.amount) || 0), 0) : 0;
   const receivedServices = state.services
     .filter((item) => item.status === 'Recebido')
     .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
@@ -354,18 +456,19 @@ function updateDashboard() {
     .reduce((sum, item) => sum + (Number(item.amount) || 0) - (Number(item.cost) || 0) - (Number(item.travel) || 0), 0);
 
   const setText = (id, value) => {
-    document.getElementById(id).textContent = value;
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
   };
 
   const hasMovements = state.movements.length > 0;
   const hasDebts = state.debts.length > 0;
-  const hasSavings = state.savings.length > 0;
-  const hasMoto = state.moto.length > 0;
+  const hasSavings = allSaved > 0;
+  const hasMoto = moto > 0;
   const hasServices = state.services.length > 0;
   setText('metricSaldo', hasMovements ? brl(income - expenses) : '—');
   setText('metricRenda', hasMovements ? brl(income) : '—');
   setText('metricDivida', hasDebts ? brl(debt) : '—');
-  setText('metricReserva', hasSavings ? brl(reserve) : '—');
+  setText('metricReserva', hasSavings ? brl(allSaved) : '—');
   setText('debtSummary', hasDebts ? brl(debt) : '—');
   setText('paidDebt', hasDebts ? brl(paidDebt) : '—');
   setText('remainingDebt', hasDebts ? brl(debt) : '—');
@@ -375,33 +478,17 @@ function updateDashboard() {
   setText('serviceCount', state.services.length || '—');
   setText('serviceReceived', hasServices ? brl(receivedServices) : '—');
   setText('serviceProfit', hasServices ? brl(serviceProfit) : '—');
-  setText('goalSaved', hasSavings ? brl(reserve) : '—');
-  setText('goalLeft', Number(state.goals.reserve) ? brl(Math.max(0, Number(state.goals.reserve) - reserve)) : '—');
-  setText('motoSaved', hasMoto ? brl(moto) : '—');
-  setText('motoLeft', Number(state.goals.moto) ? brl(Math.max(0, Number(state.goals.moto) - moto)) : '—');
-  document.getElementById('reserveGoal').value = Number(state.goals.reserve) || '';
-  document.getElementById('motoGoal').value = Number(state.goals.moto) || '';
-  document.getElementById('reserveName').value = state.goals.reserveName || '';
-  document.getElementById('motoName').value = state.goals.motoName || '';
-  setText('homeGoalName', state.goals.reserveName || 'Seu objetivo');
-  setText('homeOtherGoalName', state.goals.motoName || 'Outro objetivo');
-  setText('primaryGoalHeading', state.goals.reserveName || 'Seu objetivo');
-  setText('secondaryGoalHeading', state.goals.motoName || 'Outro objetivo');
-  setText('metricGoalLabel', state.goals.reserveName ? `${state.goals.reserveName} guardado` : 'Objetivo guardado');
-  setText('planGoalLabel', state.goals.reserveName ? `${state.goals.reserveName} depositado` : 'Valor destinado ao objetivo principal');
-
-  const reservePercent = Number(state.goals.reserve) ? Math.min(100, 100 * reserve / Number(state.goals.reserve)) : 0;
-  const motoPercent = Number(state.goals.moto) ? Math.min(100, 100 * moto / Number(state.goals.moto)) : 0;
-  ['reserveBar', 'goalProgress'].forEach((id) => {
-    document.getElementById(id).style.width = `${reservePercent}%`;
-  });
-  ['motoBar', 'motoProgress'].forEach((id) => {
-    document.getElementById(id).style.width = `${motoPercent}%`;
-  });
-  setText('reservePct', Number(state.goals.reserve) ? `${Math.round(reservePercent)}% concluído` : 'Defina uma meta');
-  setText('motoPct', Number(state.goals.moto) ? `${Math.round(motoPercent)}% concluído` : 'Defina uma meta');
-  setText('goalPercent', Number(state.goals.reserve) ? `${Math.round(reservePercent)}%` : '—');
-  setText('motoPercent', Number(state.goals.moto) ? `${Math.round(motoPercent)}%` : '—');
+  setText('homeGoalName', firstGoal?.name || 'Seu objetivo');
+  setText('homeOtherGoalName', secondGoal?.name || 'Outro objetivo');
+  setText('metricGoalLabel', firstGoal ? `${firstGoal.name} guardado` : 'Objetivos guardados');
+  setText('planGoalLabel', firstGoal ? `${firstGoal.name} depositado` : 'Valor destinado aos objetivos');
+  const firstPercent = firstGoal?.target ? Math.min(100, 100 * reserve / Number(firstGoal.target)) : 0;
+  const secondPercent = secondGoal?.target ? Math.min(100, 100 * moto / Number(secondGoal.target)) : 0;
+  document.getElementById('reserveBar').style.width = `${firstPercent}%`;
+  document.getElementById('motoBar').style.width = `${secondPercent}%`;
+  setText('reservePct', firstGoal?.target ? `${Math.round(firstPercent)}% concluído` : 'Defina uma meta');
+  setText('motoPct', secondGoal?.target ? `${Math.round(secondPercent)}% concluído` : 'Defina uma meta');
+  renderGoals();
 
   const debtBars = state.debts.map((item) => {
     const remaining = Math.max(0, (Number(item.initial) || 0) - (Number(item.paid) || 0));
@@ -515,18 +602,37 @@ document.getElementById('tabSettings').addEventListener('click', (event) => {
   if (button) moveTab(button.dataset.moveTab, Number(button.dataset.direction));
 });
 
-[
-  ['reserveGoal', 'reserve'],
-  ['motoGoal', 'moto'],
-  ['reserveName', 'reserveName'],
-  ['motoName', 'motoName']
-].forEach(([id, key]) => {
-  document.getElementById(id).addEventListener('change', (event) => {
-    state.goals[key] = id.endsWith('Name')
-      ? event.target.value.trim()
-      : Number(event.target.value) || 0;
-    saveState();
+document.getElementById('createGoalButton').addEventListener('click', createGoal);
+document.getElementById('goalCards').addEventListener('change', (event) => {
+  const input = event.target.closest('[data-goal-id][data-goal-field]');
+  if (!input) return;
+  const goal = state.goals.items.find((item) => item.id === input.dataset.goalId);
+  if (!goal) return;
+  goal[input.dataset.goalField] = input.dataset.goalField === 'name'
+    ? input.value.trim()
+    : Number(input.value) || 0;
+  saveState();
+});
+
+document.getElementById('movementForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const values = new FormData(form);
+  state.movements.push({
+    date: values.get('date'),
+    description: String(values.get('description')).trim(),
+    type: values.get('type'),
+    category: String(values.get('category')).trim(),
+    amount: Number(values.get('amount')) || 0
   });
+  saveState();
+  document.getElementById('movementModal').close();
+  form.reset();
+});
+document.getElementById('closeMovementModal').addEventListener('click', () => document.getElementById('movementModal').close());
+document.getElementById('cancelMovement').addEventListener('click', () => document.getElementById('movementModal').close());
+document.getElementById('movementModal').addEventListener('click', (event) => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
 });
 
 const welcomeScreen = document.getElementById('welcomeScreen');
@@ -573,8 +679,14 @@ function openDashboard() {
   };
   state.movements.push(...setupMovements);
   state.name = name;
-  state.goals.reserveName = goalName;
-  state.goals.reserve = Number(document.getElementById('goalTarget').value) || 0;
+  if (!state.goals.items.length) {
+    state.goals.items.push({
+      id: 'goal-initial',
+      name: goalName,
+      target: Number(document.getElementById('goalTarget').value) || 0,
+      months: 12
+    });
+  }
   if (state.months.length === 0 && (incomeValue !== '' || fixedAmount !== '' || variableAmount !== '')) {
     state.months.push({
       month: 'Mês atual',
@@ -601,7 +713,7 @@ if (!state.setupComplete) {
   nameInput.value = state.name || '';
 } else {
   nameInput.value = state.name;
-  document.getElementById('goalName').value = state.goals.reserveName || '';
+  document.getElementById('goalName').value = state.goals.items[0]?.name || '';
 }
 
 render();

@@ -6,10 +6,10 @@ Aplicativo web para organizar as finanças pessoais. Ele começa sem valores fin
 
 - **Configuração inicial:** pergunta o nome, o objetivo principal, a renda mensal e a descrição e o total dos gastos fixos e variáveis. A renda e os totais informados viram lançamentos que podem ser editados em **Movimentos**.
 - **Início:** mostra um resumo de receitas, despesas, saldo, dívidas e valores guardados, além de um gráfico e atalhos para as outras áreas.
-- **Movimentos:** registra entradas e saídas com data, descrição, tipo, categoria e valor. É possível editar e remover lançamentos.
+- **Movimentos:** abre um formulário central para registrar entradas e saídas com data, descrição, tipo, categoria e valor. Os lançamentos aparecem no histórico recente e podem ser editados ou removidos.
 - **Dívidas:** acompanha valor inicial, quanto já foi pago, saldo restante, vencimento e status.
 - **Serviços:** registra atendimentos, valores, custos, deslocamento e status do pagamento. O painel calcula o valor recebido e o lucro dos serviços marcados como recebidos.
-- **Metas:** permite nomear e definir valores para dois objetivos. Os depósitos e o progresso de cada objetivo são acompanhados separadamente.
+- **Metas:** permite criar quantos objetivos quiser, personalizar nome, valor e prazo e acompanhar os depósitos. Calcula quanto guardar por mês e compara esse valor com a renda e as despesas registradas.
 - **Plano mensal:** organiza renda, despesas, dívidas e depósitos por período e calcula o saldo planejado.
 - **Personalizar:** permite renomear abas, ocultar as áreas que não usa e reorganizar a navegação. **Início** e **Personalizar** ficam sempre disponíveis.
 - **Aparência:** alterna entre os temas claro e escuro.

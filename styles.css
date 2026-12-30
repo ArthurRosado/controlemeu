@@ -1477,4 +1477,64 @@ to {
 
 }
 
+/* Modais de lançamento e cartões de metas personalizadas */
+.transaction-modal {
+  width: min(92vw, 480px);
+  max-height: min(90vh, 720px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 24px 80px #06191f55;
+}
+.transaction-modal::backdrop { background: rgba(8, 25, 30, .58); backdrop-filter: blur(3px) }
+.transaction-form { display: grid; gap: 14px; padding: 24px }
+.modal-heading { display:flex; justify-content:space-between; align-items:start; gap:12px; margin-bottom:3px }
+.modal-heading h2 { margin:3px 0 0; font-size:21px }
+.modal-kicker { color:var(--teal); font-size:10px; font-weight:750; letter-spacing:.1em; text-transform:uppercase }
+.modal-close { border:0; border-radius:9px; background:var(--bg); color:var(--ink); width:34px; height:34px; font-size:22px; line-height:1 }
+.transaction-form label,.goal-create-fields label { display:grid; gap:6px; color:var(--muted); font-size:11px; font-weight:650 }
+.transaction-form input,.transaction-form select,.goal-create-fields input,.goal-card input {
+  width:100%; min-width:0; padding:10px 11px; border:1px solid var(--line); border-radius:9px;
+  color:var(--ink); background:var(--white); font:inherit; font-size:13px
+}
+.transaction-form input:focus,.transaction-form select:focus,.goal-create-fields input:focus,.goal-card input:focus { outline:3px solid #d9eee7; border-color:#8ebdb0 }
+.modal-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.modal-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:4px }
+.secondary-button { border:1px solid var(--line); border-radius:9px; padding:9px 13px; color:var(--ink); background:var(--white) }
+.goal-create { display:grid; gap:16px; margin-bottom:15px }
+.goal-create h2 { margin:0; font-size:16px }
+.goal-create p { margin:4px 0 0; font-size:12px }
+.goal-create-fields { display:grid; grid-template-columns:1.3fr 1fr .7fr auto; gap:10px; align-items:end }
+.goal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px }
+.goal-card { min-width:0 }
+.goal-card-top { display:flex; justify-content:space-between; align-items:start; gap:12px; margin-bottom:14px }
+.goal-card h2 { margin:0; font-size:16px; overflow-wrap:anywhere }
+.goal-card-fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px }
+.goal-card-fields label { display:grid; gap:5px; color:var(--muted); font-size:10px }
+.goal-card-fields label:first-child { grid-column:1/-1 }
+.goal-monthly { margin-top:14px; padding:12px; border-radius:10px; background:#f4f8f6; color:var(--muted); font-size:11px; line-height:1.55 }
+.goal-monthly strong { color:var(--ink) }
+.goal-card-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:13px }
+.goal-delete { border:0; background:transparent; color:#b45f52; padding:8px; font-size:11px }
+.goal-empty { grid-column:1/-1 }
+:root[data-theme="dark"] .goal-monthly { background:#202f32 }
+:root[data-theme="dark"] .transaction-form input,
+:root[data-theme="dark"] .transaction-form select,
+:root[data-theme="dark"] .goal-create-fields input,
+:root[data-theme="dark"] .goal-card input { color:var(--ink); background:var(--white); border-color:var(--line) }
+@media(max-width:760px) {
+  .goal-grid { grid-template-columns:1fr }
+  .goal-create-fields { grid-template-columns:1fr 1fr }
+  .goal-create-fields label:first-child { grid-column:1/-1 }
+  .goal-create-fields button { grid-column:1/-1 }
+}
+@media(max-width:480px) {
+  .transaction-form { padding:19px }
+  .modal-fields { grid-template-columns:1fr }
+  .goal-create-fields { grid-template-columns:1fr }
+  .goal-create-fields label:first-child,.goal-create-fields button { grid-column:auto }
+}
+
 

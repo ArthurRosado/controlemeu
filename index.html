@@ -371,6 +371,9 @@
                 <button class="subtlebtn" onclick="showPage('movimentos')">
                   Ver todos
                 </button>
+                <button class="primary" onclick="openMovementModal()">
+                  ＋ Novo lançamento
+                </button>
               </div>
               <div id="recent">
               </div>
@@ -417,7 +420,7 @@
               <h2>
                 Receitas e despesas
               </h2>
-              <button class="primary" onclick="addRow('movements')">
+              <button class="primary" onclick="openMovementModal()">
                 ＋ Novo lançamento
               </button>
             </div>
@@ -619,167 +622,28 @@
         </section>
         <section class="section" id="page-metas">
           <div class="pageintro">
-            <h1 data-tab-heading="metas">
-              Metas com propósito
-            </h1>
-            <p>
-              Primeiro estabilidade. Depois, os próximos sonhos.
-            </p>
+            <h1 data-tab-heading="metas">Metas</h1>
+            <p>Crie quantos objetivos quiser e acompanhe o valor mensal necessário para chegar a cada um.</p>
           </div>
-          <div class="card" style="margin-bottom:15px">
-            <div class="cardtitle">
-              <div>
-                <h2>
-                  <span id="primaryGoalHeading">Seu objetivo</span>
-                </h2>
-                <p>
-                  Nome e valor definidos por você
-                </p>
-              </div>
-              <span class="badge">
-                Meta personalizada
-              </span>
+          <div class="card goal-create">
+            <div>
+              <h2>Nova meta</h2>
+              <p class="muted">Defina o nome, o valor desejado e em quantos meses quer chegar lá.</p>
             </div>
-            <div class="simplecards" style="margin:0">
-              <div>
-                <small class="muted">
-                  Objetivo
-                </small>
-                <strong style="display:block;margin-top:5px">
-                  <input id="reserveName" class="goal-input" type="text" maxlength="60" aria-label="Nome do objetivo principal" placeholder="Nome do objetivo">
-                  <input id="reserveGoal" class="goal-input" type="number" min="0" step="0.01" value="" aria-label="Valor do objetivo principal" placeholder="Defina um valor">
-                </strong>
-              </div>
-              <div>
-                <small class="muted">
-                  Guardado
-                </small>
-                <strong style="display:block;margin-top:5px" id="goalSaved">
-                —
-                </strong>
-              </div>
-              <div>
-                <small class="muted">
-                  Ainda falta
-                </small>
-                <strong style="display:block;margin-top:5px" id="goalLeft">
-                  —
-                </strong>
-              </div>
-            </div>
-            <div class="prog">
-              <div class="progtext">
-                <span>
-                  Progresso
-                </span>
-                <b id="goalPercent">
-                  —
-                </b>
-              </div>
-              <div class="bar" style="height:9px">
-                <i id="goalProgress" style="width:0%">
-                </i>
-              </div>
-            </div>
-            <div class="callout">
-              Edite o nome e o valor da meta. O progresso considera os depósitos registrados para este objetivo.
-            </div>
-            <div style="margin-top:12px">
-              <button class="primary" onclick="addRow('savings')">
-                ＋ Registrar depósito neste objetivo
-              </button>
+            <div class="goal-create-fields">
+              <label>Nome da meta<input id="newGoalName" type="text" maxlength="60" placeholder="Ex.: viagem, reserva, curso"></label>
+              <label>Valor desejado (R$)<input id="newGoalAmount" type="number" min="0.01" step="0.01" placeholder="0,00"></label>
+              <label>Prazo (meses)<input id="newGoalMonths" type="number" min="1" step="1" value="12"></label>
+              <button class="primary" id="createGoalButton" type="button">＋ Criar meta</button>
             </div>
           </div>
-          <div class="card">
-            <div class="cardtitle">
-              <div>
-                <h2>
-                  <span id="secondaryGoalHeading">Outro objetivo</span>
-                </h2>
-                <p>
-                  Edite o nome e o valor deste objetivo
-                </p>
-              </div>
-              <span class="badge" style="background:#fff5df;color:#8d6b2b">
-                Meta acompanhada separadamente
-              </span>
-            </div>
-            <div class="simplecards" style="margin-bottom:0">
-              <div>
-                <small class="muted">
-                  Valor desejado
-                </small>
-                <strong style="display:block;margin-top:5px">
-                  <input id="motoName" class="goal-input" type="text" maxlength="60" aria-label="Nome do segundo objetivo" placeholder="Nome do objetivo">
-                  <input id="motoGoal" class="goal-input" type="number" min="0" step="0.01" value="" aria-label="Valor do segundo objetivo" placeholder="Defina um valor">
-                </strong>
-              </div>
-              <div>
-                <small class="muted">
-                  Valor acumulado
-                </small>
-                <strong style="display:block;margin-top:5px" id="motoSaved">
-                  —
-                </strong>
-              </div>
-              <div>
-                <small class="muted">
-                  Falta para a meta
-                </small>
-                <strong style="display:block;margin-top:5px" id="motoLeft">
-                  —
-                </strong>
-              </div>
-            </div>
-            <div class="prog">
-              <div class="progtext">
-                <span>
-                  Progresso
-                </span>
-                <b id="motoPercent">
-                  —
-                </b>
-              </div>
-              <div class="bar gold" style="height:9px">
-                <i id="motoProgress" style="width:0%">
-                </i>
-              </div>
-            </div>
-            <button class="primary" style="background:#b88d39" onclick="addRow('moto')">
-              ＋ Registrar depósito neste objetivo
-            </button>
-            <div class="callout">
-              Acompanhe os depósitos para este objetivo separadamente do principal.
-            </div>
-          </div>
+          <div id="goalCards" class="goal-grid"></div>
           <div class="card" style="margin-top:15px">
-            <div class="toolbar">
-              <h2>
-                Depósitos registrados
-              </h2>
-            </div>
+            <div class="toolbar"><h2>Depósitos registrados</h2></div>
             <div class="tablewrap">
               <table class="data">
-                <thead>
-                  <tr>
-                    <th>
-                      Data
-                    </th>
-                    <th>
-                      Destino
-                    </th>
-                    <th>
-                      Observação
-                    </th>
-                    <th>
-                      Valor
-                    </th>
-                    <th>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody id="savingRows">
-                </tbody>
+                <thead><tr><th>Data</th><th>Destino</th><th>Observação</th><th>Valor</th><th></th></tr></thead>
+                <tbody id="savingRows"></tbody>
               </table>
             </div>
           </div>
@@ -853,6 +717,22 @@
         </section>
       </main>
     </div>
+    <dialog class="transaction-modal" id="movementModal" aria-labelledby="movementModalTitle">
+      <form id="movementForm" class="transaction-form">
+        <div class="modal-heading">
+          <div><span class="modal-kicker">Novo movimento</span><h2 id="movementModalTitle">Adicionar transação</h2></div>
+          <button type="button" class="modal-close" id="closeMovementModal" aria-label="Fechar">×</button>
+        </div>
+        <label>Tipo<select name="type"><option>Saída</option><option>Entrada</option></select></label>
+        <label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label>
+        <label>Descrição<input name="description" type="text" maxlength="100" required placeholder="Ex.: mercado, salário"></label>
+        <div class="modal-fields">
+          <label>Categoria<input name="category" type="text" maxlength="50" placeholder="Ex.: alimentação"></label>
+          <label>Data<input name="date" type="date" required></label>
+        </div>
+        <div class="modal-actions"><button type="button" class="secondary-button" id="cancelMovement">Cancelar</button><button class="primary" type="submit">Salvar lançamento</button></div>
+      </form>
+    </dialog>
     <script src="app.js" defer>
     </script>
   </body>
