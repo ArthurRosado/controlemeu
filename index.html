@@ -6,7 +6,7 @@
     <title>
       Meu dinheiro — Painel financeiro
     </title>
-    <link rel="stylesheet" href="styles.css?v=period-control-20261231">
+    <link rel="stylesheet" href="styles.css?v=period-control-v2-20261231">
   </head>
   <body>
     <section class="welcome-screen" id="welcomeScreen" hidden aria-labelledby="welcomeTitle">
@@ -391,7 +391,14 @@
             <p>Pesquise, acompanhe e organize suas receitas, despesas e transferências.</p>
           </div>
           <div class="movement-period-toolbar">
-            <div class="movement-month-control"><button id="movementPreviousMonth" type="button" aria-label="Mês anterior">‹</button><label for="movementMonth">Período mensal<input id="movementMonth" type="month"></label><button id="movementNextMonth" type="button" aria-label="Próximo mês">›</button><button class="subtlebtn" id="movementCurrentMonth" type="button">Este mês</button></div>
+            <div class="movement-month-control">
+              <div class="movement-month-picker">
+                <button class="movement-month-step" id="movementPreviousMonth" type="button" aria-label="Mês anterior" title="Mês anterior">‹</button>
+                <label for="movementMonth"><span>Período mensal</span><input id="movementMonth" type="month"></label>
+                <button class="movement-month-step" id="movementNextMonth" type="button" aria-label="Próximo mês" title="Próximo mês">›</button>
+              </div>
+              <button class="movement-month-current" id="movementCurrentMonth" type="button">Este mês</button>
+            </div>
             <div class="movement-create-actions"><button class="secondary-button" type="button" onclick="openMovementModal('Entrada')">＋ Nova receita</button><button class="primary" type="button" onclick="openMovementModal('Saída')">＋ Nova despesa</button><button class="secondary-button" type="button" onclick="openMovementModal('Transferência')">⇄ Transferir</button></div>
           </div>
           <div class="movement-indicators" id="movementIndicators"></div>
