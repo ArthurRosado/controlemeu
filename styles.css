@@ -798,8 +798,15 @@ button {
 [hidden] { display:none !important }
 .movement-period-toolbar,.movement-month-control,.movement-create-actions,.movement-fast-filters,.movement-quick-types,.movement-list-heading,.movement-bulk-actions,.movement-mobile-card-top,.movement-mobile-card-bottom { display:flex; align-items:center; gap:10px }
 .movement-period-toolbar { justify-content:space-between; flex-wrap:wrap; margin:16px 0 }
-.movement-month-control { flex-wrap:wrap }
+.movement-month-control { flex-wrap:wrap; gap:7px; align-items:end; padding:8px; border:1px solid var(--line); border-radius:14px; background:var(--white); box-shadow:var(--shadow) }
 .movement-month-control label,.movement-filter-row label,.movement-filter-grid label,.movement-maintenance-card label { display:grid; gap:6px; color:var(--muted); font-size:.83rem }
+.movement-month-control label { flex:1; min-width:175px; gap:4px; padding:0 5px; font-size:.75rem; font-weight:650; letter-spacing:.01em }
+.movement-month-control input[type="month"] { display:block; width:100%; min-height:38px; padding:4px 2px; border:0; border-bottom:1px solid var(--line); border-radius:0; outline:0; background:transparent; color:var(--ink); font:inherit; font-size:.95rem; font-weight:700; color-scheme:inherit; cursor:pointer }
+.movement-month-control input[type="month"]:focus-visible { border-bottom:2px solid var(--teal); box-shadow:0 2px 0 color-mix(in srgb,var(--teal) 16%,transparent) }
+.movement-month-control>button { display:inline-grid; place-items:center; flex:0 0 39px; width:39px; min-width:39px; height:39px; padding:0; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); font-size:1.3rem; line-height:1; transition:background .18s,border-color .18s,transform .18s }
+.movement-month-control>button:hover { transform:translateY(-1px); border-color:var(--teal); color:var(--teal) }
+.movement-month-control>#movementCurrentMonth { flex:0 0 auto; width:auto; min-width:78px; padding:0 12px; border-color:transparent; background:var(--teal2); color:var(--teal); font-size:.78rem; font-weight:700 }
+.movement-month-control>#movementCurrentMonth:hover { border-color:color-mix(in srgb,var(--teal) 25%,transparent); background:color-mix(in srgb,var(--teal2) 75%,var(--white)) }
 .movement-indicators { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:16px 0 }
 .movement-indicator { display:grid; gap:8px; min-width:0; padding:15px; border:1px solid var(--line); border-radius:14px; background:var(--white); box-shadow:var(--shadow-sm,0 3px 10px #172c3510) }
 .movement-indicator span { color:var(--muted); font-size:.8rem }
@@ -883,7 +890,7 @@ button {
 .movement-undo-toast { position:fixed; z-index:30; bottom:18px; left:50%; transform:translateX(-50%); padding:12px 18px; border:0; border-radius:12px; background:#193c3d; color:white; box-shadow:0 8px 28px #0004; cursor:pointer }
 .movement-form-feedback[data-error="true"] { color:#b33b3d }
 @media(max-width:1000px) { .movement-indicators { grid-template-columns:repeat(2,minmax(0,1fr)) }.movement-filter-grid { grid-template-columns:repeat(3,minmax(120px,1fr)) }.movement-summary>div { grid-template-columns:repeat(2,minmax(0,1fr)) } }
-@media(max-width:700px) { .movement-create-actions { width:100%; flex-wrap:wrap }.movement-create-actions button { flex:1 }.movement-search { width:100%; min-width:0 }.movement-filter-grid { grid-template-columns:repeat(2,minmax(110px,1fr)) }.movement-maintenance-grid { grid-template-columns:1fr }.movement-manager-row,.movement-account-row { grid-template-columns:1fr 1fr }.movement-table-wrap { display:none }.movement-mobile-list:not([hidden]) { display:block }.movement-card { padding:12px }.movement-indicator { padding:12px }.movement-indicator strong { font-size:.92rem } }
+@media(max-width:700px) { .movement-create-actions { width:100%; flex-wrap:wrap }.movement-create-actions button { flex:1 }.movement-month-control { width:100%; flex-wrap:nowrap; gap:6px }.movement-month-control label { min-width:0; padding:0 3px }.movement-month-control>button { flex-basis:36px; width:36px; min-width:36px; height:38px }.movement-month-control>#movementCurrentMonth { min-width:72px; padding:0 9px }.movement-search { width:100%; min-width:0 }.movement-filter-grid { grid-template-columns:repeat(2,minmax(110px,1fr)) }.movement-maintenance-grid { grid-template-columns:1fr }.movement-manager-row,.movement-account-row { grid-template-columns:1fr 1fr }.movement-table-wrap { display:none }.movement-mobile-list:not([hidden]) { display:block }.movement-card { padding:12px }.movement-indicator { padding:12px }.movement-indicator strong { font-size:.92rem } }
 @media(max-width:400px) { .movement-indicators { gap:7px }.movement-indicator { padding:10px }.movement-create-actions button { flex-basis:100% }.movement-detail-list>div { grid-template-columns:1fr; gap:3px } }
 
 @media(max-width:600px) {
