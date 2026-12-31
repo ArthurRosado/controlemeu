@@ -51,6 +51,7 @@ const NAV_ITEMS = [
 const initialData = {
   name: '',
   setupComplete: false,
+  introCompleted: false,
   profile: {},
   goals: { items: [] },
   goalDeposits: [],
@@ -83,6 +84,7 @@ try {
   state.name ||= '';
   state.profile ||= {};
   state.setupComplete ||= false;
+  state.introCompleted = state.introCompleted === undefined ? Boolean(state.setupComplete) : Boolean(state.introCompleted);
   state.creditCards ||= [];
   state.creditCardMonth ||= '';
   state.creditCardInvoices ||= {};
@@ -774,7 +776,33 @@ function openDashboard() {
   saveState();
   welcomeScreen.hidden = true;
   document.querySelector('.shell').classList.remove('app-locked');
+  openSiteIntroduction();
 }
+
+const siteIntroDialog = document.getElementById('siteIntroDialog');
+
+function openSiteIntroduction() {
+  document.getElementById('siteIntroName').textContent = state.name || 'você';
+  if (!siteIntroDialog.open) siteIntroDialog.showModal();
+}
+
+function finishSiteIntroduction(nextPage = 'inicio') {
+  state.introCompleted = true;
+  if (siteIntroDialog.open) siteIntroDialog.close();
+  saveState();
+  if (nextPage !== 'inicio') showPage(nextPage);
+}
+
+document.getElementById('closeSiteIntro').addEventListener('click', () => finishSiteIntroduction());
+document.getElementById('siteIntroDone').addEventListener('click', () => finishSiteIntroduction());
+document.getElementById('siteIntroMovements').addEventListener('click', () => finishSiteIntroduction('movimentos'));
+document.getElementById('openSiteIntro').addEventListener('click', openSiteIntroduction);
+siteIntroDialog.addEventListener('close', () => {
+  if (state.setupComplete && !state.introCompleted) {
+    state.introCompleted = true;
+    saveState();
+  }
+});
 document.getElementById('startApp').addEventListener('click', openDashboard);
 document.querySelectorAll('#welcomeScreen input').forEach((input) => {
   input.addEventListener('keydown', (event) => {
@@ -791,3 +819,4 @@ if (!state.setupComplete) {
 }
 
 render();
+if (state.setupComplete && !state.introCompleted) openSiteIntroduction();
