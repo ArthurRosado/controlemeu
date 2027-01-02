@@ -753,11 +753,12 @@ function closeMovementModal() {
 
 // Recalcula indicadores e gráficos do painel
 function updateDashboard() {
+  const currentMonth = todayISO().slice(0, 7);
   const income = state.movements
-    .filter((item) => item.type === 'Entrada' && !['Cancelado', 'Agendado'].includes(item.status))
+    .filter((item) => item.date?.startsWith(currentMonth) && item.type === 'Entrada' && !['Cancelado', 'Agendado'].includes(item.status))
     .reduce((sum, item) => sum + FinanceCore.movementAmount(item), 0);
   const expenses = state.movements
-    .filter((item) => item.type === 'Saída' && !item.isCardPayment && !['Cancelado', 'Agendado'].includes(item.status))
+    .filter((item) => item.date?.startsWith(currentMonth) && item.type === 'Saída' && !item.isCardPayment && !['Cancelado', 'Agendado'].includes(item.status))
     .reduce((sum, item) => sum + FinanceCore.movementAmount(item), 0);
   const debt = state.debts
     .reduce((sum, item) => sum + Math.max(0, (Number(item.initial) || 0) - (Number(item.paid) || 0)), 0);
@@ -780,11 +781,12 @@ function updateDashboard() {
   };
 
   const hasMovements = state.movements.length > 0;
+  const hasAnyFinancialData = hasMovements || hasDebts || state.services.length > 0 || state.goalDeposits.length > 0;
   const hasDebts = state.debts.length > 0;
   const hasSavings = allSaved > 0;
   const hasMoto = moto > 0;
   const hasServices = state.services.length > 0;
-  setText('metricSaldo', hasMovements ? brl(income - expenses) : '—');
+  setText('metricSaldo', hasMovements ? brl(income - expenses) : (hasAnyFinancialData ? brl(0) : 'Este espaço começa em branco'));
   setText('metricRenda', hasMovements ? brl(income) : '—');
   setText('metricDivida', hasDebts ? brl(debt) : '—');
   setText('metricReserva', hasSavings ? brl(allSaved) : '—');
@@ -831,6 +833,7 @@ function updateDashboard() {
     </table>
   `).join('');
   document.getElementById('recent').innerHTML = recentMovements;
+  document.querySelector('.welcome').hidden = hasAnyFinancialData;
 
   const name = state.name.trim();
   document.querySelectorAll('[data-user-name]').forEach((element) => { element.textContent = name || 'seu'; });
@@ -843,9 +846,19 @@ function drawChart() {
   const width = 700;
   const height = 190;
   const padding = 26;
-  const months = state.months.slice(0, 12);
-  if (!months.length) {
-    document.getElementById('chart').innerHTML = '<div class="empty">Adicione meses no plano para ver seu gráfico.</div>';
+  const year = Number(todayISO().slice(0, 4));
+  const months = Array.from({ length: 12 }, (_, index) => {
+    const key = `${year}-${String(index + 1).padStart(2, '0')}`;
+    const rows = state.movements.filter((item) => item.date?.startsWith(key) && !['Cancelado', 'Agendado'].includes(item.status));
+    return {
+      month: new Date(year, index, 1).toLocaleDateString('pt-BR', { month: 'short' }),
+      salary: rows.filter((item) => item.type === 'Entrada').reduce((sum, item) => sum + FinanceCore.movementAmount(item), 0),
+      expenses: rows.filter((item) => item.type === 'Saída' && !item.isCardPayment).reduce((sum, item) => sum + FinanceCore.movementAmount(item), 0),
+      debt: 0
+    };
+  });
+  if (!months.some((month) => month.salary || month.expenses)) {
+    document.getElementById('chart').innerHTML = '<div class="empty">Registre uma entrada ou despesa para iniciar seu gráfico anual.</div>';
     return;
   }
   const maxValue = Math.max(1, ...months.flatMap((month) => [Number(month.salary) || 0, Number(month.extra) || 0, Number(month.expenses) || 0, Number(month.debt) || 0, Number(month.saved) || 0]));

@@ -1932,3 +1932,39 @@ to {
 .site-intro-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:9px; margin-top:19px }
 @media(max-width:760px) { .heading-actions { flex-wrap:wrap; justify-content:flex-end } }
 @media(max-width:600px) { .heading-actions { width:100%; justify-content:space-between; margin-top:8px }.site-intro-grid { grid-template-columns:1fr; gap:8px; margin-top:18px }.site-intro-item { padding:12px }.site-intro-actions { display:grid; grid-template-columns:1fr }.site-intro-actions button { width:100% } }
+
+/* Dashboard refresh: compact hierarchy, accessible contrast, and mobile-first cards. */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root { --bg:#f3f8f6; --ink:#0f1c20; --muted:#52656a; --teal:#0f6b5e; --white:#fff; --line:#d8e5e0; --lime:#c5ee7d; }
+body { background:var(--bg); color:var(--ink); font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif; }
+.side { background:#0f1c20; }
+.brandicon { background:var(--lime); color:#0f1c20; }
+.heading h1 { color:var(--ink); font-size:clamp(26px,3vw,38px); }
+.welcome { border:1px solid #c5dfd5; border-radius:18px; padding:18px 22px; background:#e7f2ed; color:#0f1c20; }
+.grid { display:grid; grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(190px,1fr)); grid-template-areas:"saldo debt reserve" "recent recent recent" "chart chart goals"; gap:16px; }
+.grid>.metric:nth-child(1) { grid-area:saldo; min-height:190px; background:#0f6b5e; color:#fff; }
+.grid>.metric:nth-child(1) .mval { color:#fff; font-size:clamp(32px,4vw,48px); }
+.grid>.metric:nth-child(1) .meta { color:#e3f2ed; }
+.grid>.metric:nth-child(2) { grid-area:debt; }
+.grid>.metric:nth-child(3) { grid-area:reserve; }
+.grid>.metric:nth-child(4) { display:none; }
+.grid>.bottomright { grid-area:recent; }
+.grid>.chartcard { grid-area:chart; min-width:0; }
+.grid>.bottomleft { grid-area:goals; min-width:0; }
+.grid>.debtcard { display:none; }
+.metric,.chartcard,.bottomleft,.bottomright { border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 26px #183c3410; }
+.metric { min-width:0; }
+.activity { color:var(--ink); }
+.activity small,.meta,.cardtitle p { color:#52656a; }
+.welcome[hidden] { display:none; }
+@media(max-width:760px) {
+  .shell { display:block; }
+  .side { position:sticky; top:0; z-index:30; max-height:70px; overflow:hidden; padding:10px 12px; }
+  .side:focus-within { max-height:80vh; overflow:auto; }
+  .side .nav { display:flex; overflow-x:auto; gap:6px; }
+  .side .sidefoot,.side .navlabel { display:none; }
+  .grid { grid-template-columns:minmax(0,1fr); grid-template-areas:"saldo" "debt" "reserve" "recent" "chart" "goals"; }
+  .main { padding:12px; }
+  .topright .today,.topright .account-email { display:none; }
+}
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }
