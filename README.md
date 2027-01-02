@@ -49,6 +49,8 @@ Limitações atuais: comprovantes não são anexados porque o projeto não tem a
 
 É necessário entrar ou criar uma conta com e-mail e senha. Os dados financeiros são salvos automaticamente na conta e sincronizados entre dispositivos; o navegador mantém uma cópia local para agilizar o uso. Ao entrar pela primeira vez em um navegador com dados antigos, o aplicativo pergunta se deseja importá-los para a conta.
 
+O acesso com Google precisa ser habilitado em **Supabase → Authentication → Sign In / Providers**. Crie um cliente OAuth Web no Google Cloud, informe a origem `https://arthurrosado.github.io` e use como URI de redirecionamento `https://bxujefzurtrnyjovxthl.supabase.co/auth/v1/callback`. Insira o Client ID e o Client Secret somente na configuração do provedor Google no Supabase; não coloque o segredo no site.
+
 ## Armazenamento e privacidade
 
 Os dados financeiros ficam associados ao usuário autenticado no Supabase, com políticas de Row Level Security por conta. O navegador mantém uma cópia local dos dados da sessão. O tema continua salvo localmente. A chave publishable do Supabase pode aparecer no código do site; nunca coloque uma chave secret ou service role no navegador.

@@ -24,6 +24,8 @@
           <button class="primary" id="authSubmit" type="submit">Entrar</button>
           <button class="secondary-button auth-signup" id="authSignup" type="button">Criar conta</button>
         </form>
+        <div class="auth-divider"><span>ou</span></div>
+        <button class="google-auth-button" id="googleSignIn" type="button"><span class="google-mark" aria-hidden="true">G</span>Continuar com Google</button>
         <small>Seus dados financeiros ficam associados à sua conta. Use uma senha que não compartilhe com outras pessoas.</small>
       </div>
     </section>
@@ -180,12 +182,15 @@
               Conectando à sua conta…
             </span>
             <span class="account-email" id="accountEmail"></span>
-            <button class="secondary-button account-signout" id="signOutButton" type="button">Sair</button>
             <span class="today">
               Seu espaço financeiro
             </span>
-            <div class="avatar">
-              A
+            <div class="account-menu-wrap">
+              <button class="avatar" id="accountMenuButton" type="button" aria-label="Abrir opções da conta" aria-haspopup="true" aria-expanded="false" aria-controls="accountMenu">A</button>
+              <div class="account-menu" id="accountMenu" role="menu" hidden>
+                <button id="switchAccountButton" type="button" role="menuitem">Trocar usuário</button>
+                <button id="signOutButton" type="button" role="menuitem">Sair da conta</button>
+              </div>
             </div>
           </div>
         </div>

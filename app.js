@@ -446,6 +446,7 @@ function showAuthenticatedApp() {
   document.querySelector('.shell').classList.remove('app-locked');
   document.getElementById('accountEmail').textContent = cloudUser?.email || '';
   document.getElementById('accountEmail').title = cloudUser?.email || '';
+  document.getElementById('accountMenuButton').textContent = (cloudUser?.email || 'A').trim().charAt(0).toLocaleUpperCase('pt-BR') || 'A';
   const welcomeScreen = document.getElementById('welcomeScreen');
   const nameInput = document.getElementById('userName');
   if (!state.setupComplete) {
@@ -528,7 +529,38 @@ document.getElementById('authForm').addEventListener('submit', (event) => {
   submitAuth('signin');
 });
 document.getElementById('authSignup').addEventListener('click', () => submitAuth('signup'));
-document.getElementById('signOutButton').addEventListener('click', async () => {
+document.getElementById('googleSignIn').addEventListener('click', async () => {
+  setAuthFeedback('Conectando com o Google…');
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}${window.location.pathname}` }
+    });
+    if (error) throw error;
+  } catch (error) {
+    setAuthFeedback(error.message || 'Não foi possível entrar com o Google.', true);
+  }
+});
+
+function closeAccountMenu() {
+  document.getElementById('accountMenu').hidden = true;
+  document.getElementById('accountMenuButton').setAttribute('aria-expanded', 'false');
+}
+
+document.getElementById('accountMenuButton').addEventListener('click', () => {
+  const menu = document.getElementById('accountMenu');
+  menu.hidden = !menu.hidden;
+  document.getElementById('accountMenuButton').setAttribute('aria-expanded', String(!menu.hidden));
+});
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.account-menu-wrap')) closeAccountMenu();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeAccountMenu();
+});
+
+async function endCloudSession(clearEmail = false) {
+  closeAccountMenu();
   clearTimeout(cloudSaveTimer);
   await persistCloudState();
   const { error } = await supabaseClient.auth.signOut();
@@ -536,6 +568,7 @@ document.getElementById('signOutButton').addEventListener('click', async () => {
     updateCloudSaveStatus('Não foi possível sair', true);
     return;
   }
+  const previousEmail = cloudUser?.email || '';
   cloudUser = null;
   state = structuredClone(initialData);
   try { localStorage.removeItem('meuDinheiroPersonalizado'); } catch (storageError) { /* sessão remota continua encerrada */ }
@@ -543,8 +576,13 @@ document.getElementById('signOutButton').addEventListener('click', async () => {
   document.querySelector('.shell').classList.add('app-locked');
   document.getElementById('accountEmail').textContent = '';
   document.getElementById('authPassword').value = '';
-  setAuthFeedback('Você saiu da sua conta.');
-});
+  document.getElementById('authEmail').value = clearEmail ? '' : previousEmail;
+  setAuthFeedback(clearEmail ? 'Agora entre com outro usuário.' : 'Você saiu da sua conta.');
+  if (clearEmail) document.getElementById('authEmail').focus();
+}
+
+document.getElementById('switchAccountButton').addEventListener('click', () => endCloudSession(true));
+document.getElementById('signOutButton').addEventListener('click', () => endCloudSession(false));
 
 async function startCloudApp() {
   document.querySelector('.shell').classList.add('app-locked');
