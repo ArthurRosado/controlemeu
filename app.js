@@ -543,21 +543,20 @@ document.getElementById('googleSignIn').addEventListener('click', async () => {
 });
 
 function closeAccountMenu() {
-  document.getElementById('accountMenu').hidden = true;
+  const menu = document.getElementById('accountMenu');
+  if (menu.open) menu.close();
   document.getElementById('accountMenuButton').setAttribute('aria-expanded', 'false');
 }
 
 document.getElementById('accountMenuButton').addEventListener('click', (event) => {
   event.stopPropagation();
   const menu = document.getElementById('accountMenu');
-  menu.hidden = !menu.hidden;
-  document.getElementById('accountMenuButton').setAttribute('aria-expanded', String(!menu.hidden));
+  if (!menu.open) menu.showModal();
+  document.getElementById('accountMenuButton').setAttribute('aria-expanded', 'true');
 });
-document.addEventListener('click', (event) => {
-  if (!event.target.closest('.account-menu-wrap')) closeAccountMenu();
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeAccountMenu();
+document.getElementById('closeAccountMenu').addEventListener('click', closeAccountMenu);
+document.getElementById('accountMenu').addEventListener('close', () => {
+  document.getElementById('accountMenuButton').setAttribute('aria-expanded', 'false');
 });
 
 async function endCloudSession(clearEmail = false) {

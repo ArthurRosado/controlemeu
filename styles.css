@@ -1111,10 +1111,12 @@ body {
 .save-status.save-error:before { background:#c94e43; box-shadow:0 0 0 3px #fae5e2 }
 .account-email { max-width:170px; overflow:hidden; color:var(--muted); font-size:12px; text-overflow:ellipsis; white-space:nowrap }
 .account-menu-wrap { position:relative; display:inline-flex }
-.account-menu[hidden] { display:none }
-.account-menu { position:absolute; top:calc(100% + 8px); right:0; z-index:20; width:180px; padding:6px; border:1px solid var(--line); border-radius:11px; background:var(--white); box-shadow:0 12px 30px #102b3524 }
-.account-menu button { display:block; width:100%; padding:9px 10px; border:0; border-radius:7px; color:var(--ink); background:transparent; text-align:left }
-.account-menu button:hover,.account-menu button:focus-visible { background:var(--bg) }
+.account-menu-dialog { width:min(88vw,320px); padding:22px; border:1px solid var(--line); border-radius:16px; color:var(--ink); background:var(--white); box-shadow:0 20px 60px #102b3540 }
+.account-menu-dialog::backdrop { background:#102b3570; backdrop-filter:blur(3px) }
+.account-menu-dialog h2 { margin:0 0 14px; font-size:20px }
+.account-menu-dialog button { display:block; width:100%; margin-top:9px; padding:11px 12px; border:1px solid var(--line); border-radius:9px; color:var(--ink); background:var(--white); text-align:left }
+.account-menu-dialog button:hover,.account-menu-dialog button:focus-visible { border-color:var(--teal); background:var(--bg) }
+.account-menu-dialog .account-menu-cancel { color:var(--muted); text-align:center }
 
 .heading h1 {
   line-height:1.16

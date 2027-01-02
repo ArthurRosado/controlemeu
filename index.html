@@ -6,7 +6,7 @@
     <title>
       Meu dinheiro — Painel financeiro
     </title>
-    <link rel="stylesheet" href="styles.css?v=account-menu-20270101">
+    <link rel="stylesheet" href="styles.css?v=account-dialog-20270101">
   </head>
   <body>
     <section class="auth-gate" id="authGate" aria-labelledby="authTitle" hidden>
@@ -187,10 +187,12 @@
             </span>
             <div class="account-menu-wrap">
               <button class="avatar" id="accountMenuButton" type="button" aria-label="Abrir opções da conta" aria-haspopup="true" aria-expanded="false" aria-controls="accountMenu">A</button>
-              <div class="account-menu" id="accountMenu" role="menu" hidden>
-                <button id="switchAccountButton" type="button" role="menuitem">Trocar usuário</button>
-                <button id="signOutButton" type="button" role="menuitem">Sair da conta</button>
-              </div>
+              <dialog class="account-menu-dialog" id="accountMenu" aria-labelledby="accountMenuTitle">
+                <h2 id="accountMenuTitle">Sua conta</h2>
+                <button id="switchAccountButton" type="button">Trocar usuário</button>
+                <button id="signOutButton" type="button">Sair da conta</button>
+                <button class="account-menu-cancel" id="closeAccountMenu" type="button">Fechar</button>
+              </dialog>
             </div>
           </div>
         </div>
@@ -835,7 +837,7 @@
     </script>
     <script src="movement-center.js" defer>
     </script>
-    <script src="app.js?v=account-menu-20270101" defer>
+    <script src="app.js?v=account-dialog-20270101" defer>
     </script>
   </body>
 </html>
