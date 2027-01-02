@@ -547,7 +547,8 @@ function closeAccountMenu() {
   document.getElementById('accountMenuButton').setAttribute('aria-expanded', 'false');
 }
 
-document.getElementById('accountMenuButton').addEventListener('click', () => {
+document.getElementById('accountMenuButton').addEventListener('click', (event) => {
+  event.stopPropagation();
   const menu = document.getElementById('accountMenu');
   menu.hidden = !menu.hidden;
   document.getElementById('accountMenuButton').setAttribute('aria-expanded', String(!menu.hidden));
