@@ -1117,12 +1117,11 @@ body {
 .account-menu-dialog button { display:block; width:100%; margin-top:9px; padding:11px 12px; border:1px solid var(--line); border-radius:9px; color:var(--ink); background:var(--white); text-align:left }
 .account-menu-dialog button:hover,.account-menu-dialog button:focus-visible { border-color:var(--teal); background:var(--bg) }
 .account-menu-dialog .account-menu-cancel { color:var(--muted); text-align:center }
-.dashboard-logo { display:inline-flex; align-items:center; gap:8px; color:var(--ink); text-decoration:none; font-size:14px; font-weight:800; white-space:nowrap }
-.dashboard-logo img { width:34px; height:34px; object-fit:contain }
-.dashboard-logo-dark { display:none }
-:root[data-theme="dark"] .dashboard-logo-dark { display:block }
-:root[data-theme="dark"] .dashboard-logo-light { display:none }
-@media(max-width:760px) { .dashboard-logo span { display:none } .dashboard-logo img { width:30px; height:30px } }
+.brand-logo-icon { overflow:hidden; padding:2px; background:transparent; box-shadow:none }
+.brand-logo-icon img { width:100%; height:100%; object-fit:contain }
+.brand-logo-dark { display:none }
+:root[data-theme="dark"] .brand-logo-dark { display:block }
+:root[data-theme="dark"] .brand-logo-light { display:none }
 
 .heading h1 {
   line-height:1.16
