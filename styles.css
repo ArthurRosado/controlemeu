@@ -45,6 +45,7 @@ body {
   box-shadow:0 20px 70px #06191f55
 }
 .auth-panel .brandicon { margin-bottom:15px }
+.auth-logo { display:block; width:min(100%,360px); height:auto; margin:0 0 22px; padding:10px 12px; border-radius:12px; background:#0f1c20; object-fit:contain }
 .auth-kicker { color:var(--teal); font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase }
 .auth-panel h1 { margin:5px 0 8px; font-size:25px; letter-spacing:-.04em }
 .auth-panel>p { margin:0 0 19px; color:var(--muted) }

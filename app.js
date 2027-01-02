@@ -382,9 +382,10 @@ function saveState() {
 }
 
 function setAuthFeedback(message, isError = false) {
-  const feedback = document.getElementById('authFeedback');
-  feedback.textContent = message;
-  feedback.dataset.error = String(isError);
+  document.querySelectorAll('.auth-feedback').forEach((feedback) => {
+    feedback.textContent = message;
+    feedback.dataset.error = String(isError);
+  });
 }
 
 function hasMeaningfulLocalState(candidate) {
@@ -493,12 +494,17 @@ async function activateCloudSession(user) {
 }
 
 async function submitAuth(mode) {
-  const email = document.getElementById('authEmail').value.trim();
-  const password = document.getElementById('authPassword').value;
-  const submit = document.getElementById('authSubmit');
+  const creating = mode === 'signup';
+  const email = document.getElementById(creating ? 'signupEmail' : 'authEmail').value.trim();
+  const password = document.getElementById(creating ? 'signupPassword' : 'authPassword').value;
+  const submit = document.getElementById(creating ? 'signupSubmit' : 'authSubmit');
   const signup = document.getElementById('authSignup');
+  if (creating && password !== document.getElementById('signupPasswordConfirm').value) {
+    setAuthFeedback('As senhas não conferem.', true);
+    return;
+  }
   submit.disabled = true;
-  signup.disabled = true;
+  if (!creating) signup.disabled = true;
   setAuthFeedback(mode === 'signup' ? 'Criando sua conta…' : 'Entrando…');
   try {
     const result = mode === 'signup'
@@ -526,7 +532,23 @@ document.getElementById('authForm').addEventListener('submit', (event) => {
   event.preventDefault();
   submitAuth('signin');
 });
-document.getElementById('authSignup').addEventListener('click', () => submitAuth('signup'));
+document.getElementById('authSignup').addEventListener('click', () => {
+  document.getElementById('authPanel')?.setAttribute('hidden', '');
+  document.getElementById('signupPanel').hidden = false;
+  setAuthFeedback('');
+  document.getElementById('signupEmail').value = document.getElementById('authEmail').value;
+  document.getElementById('signupEmail').focus();
+});
+document.getElementById('backToLogin').addEventListener('click', () => {
+  document.getElementById('signupPanel').hidden = true;
+  document.querySelector('#authGate > .auth-panel').hidden = false;
+  setAuthFeedback('');
+  document.getElementById('authEmail').focus();
+});
+document.getElementById('signupForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitAuth('signup');
+});
 document.getElementById('googleSignIn').addEventListener('click', async () => {
   setAuthFeedback('Conectando com o Google…');
   try {

@@ -6,13 +6,12 @@
     <title>
       ControleMeu — Painel financeiro
     </title>
-    <link rel="stylesheet" href="styles.css?v=mobile-brand-20270101">
+    <link rel="stylesheet" href="styles.css?v=signup-page-20270101">
   </head>
   <body>
     <section class="auth-gate" id="authGate" aria-labelledby="authTitle" hidden>
-      <div class="auth-panel">
-        <div class="brandicon" aria-hidden="true">$</div>
-        <span class="auth-kicker">ControleMeu</span>
+      <div class="auth-panel" id="authPanel">
+        <img class="auth-logo" src="logo-fundo-escuro.png" alt="ControleMeu">
         <h1 id="authTitle">Acesse seu espaço financeiro</h1>
         <p>Entre ou crie sua conta para guardar seus dados e acessá-los em outros aparelhos.</p>
         <form id="authForm">
@@ -27,6 +26,22 @@
         <div class="auth-divider"><span>ou</span></div>
         <button class="google-auth-button" id="googleSignIn" type="button"><span class="google-mark" aria-hidden="true">G</span>Continuar com Google</button>
         <small>Seus dados financeiros ficam associados à sua conta. Use uma senha que não compartilhe com outras pessoas.</small>
+      </div>
+      <div class="auth-panel signup-panel" id="signupPanel" hidden>
+        <img class="auth-logo" src="logo-fundo-escuro.png" alt="ControleMeu">
+        <h1>Criar conta</h1>
+        <p>Informe seu e-mail e escolha uma senha para salvar seus dados financeiros.</p>
+        <form id="signupForm">
+          <label for="signupEmail">E-mail</label>
+          <input id="signupEmail" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+          <label for="signupPassword">Senha</label>
+          <input id="signupPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Pelo menos 6 caracteres">
+          <label for="signupPasswordConfirm">Confirmar senha</label>
+          <input id="signupPasswordConfirm" type="password" autocomplete="new-password" minlength="6" required placeholder="Digite a senha novamente">
+          <p class="auth-feedback" id="signupFeedback" role="status" aria-live="polite"></p>
+          <button class="primary" id="signupSubmit" type="submit">Criar minha conta</button>
+          <button class="secondary-button auth-signup" id="backToLogin" type="button">Voltar para entrar</button>
+        </form>
       </div>
     </section>
     <section class="welcome-screen" id="welcomeScreen" hidden aria-labelledby="welcomeTitle">
@@ -837,7 +852,7 @@
     </script>
     <script src="movement-center.js" defer>
     </script>
-    <script src="app.js?v=account-dialog-20270101" defer>
+    <script src="app.js?v=signup-page-20270101" defer>
     </script>
   </body>
 </html>
