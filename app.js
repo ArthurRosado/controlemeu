@@ -444,8 +444,6 @@ function persistCloudState() {
 function showAuthenticatedApp() {
   document.getElementById('authGate').hidden = true;
   document.querySelector('.shell').classList.remove('app-locked');
-  document.getElementById('accountEmail').textContent = cloudUser?.email || '';
-  document.getElementById('accountEmail').title = cloudUser?.email || '';
   document.getElementById('accountMenuButton').textContent = (cloudUser?.email || 'A').trim().charAt(0).toLocaleUpperCase('pt-BR') || 'A';
   const welcomeScreen = document.getElementById('welcomeScreen');
   const nameInput = document.getElementById('userName');
@@ -574,7 +572,6 @@ async function endCloudSession(clearEmail = false) {
   try { localStorage.removeItem('meuDinheiroPersonalizado'); } catch (storageError) { /* sessão remota continua encerrada */ }
   document.getElementById('authGate').hidden = false;
   document.querySelector('.shell').classList.add('app-locked');
-  document.getElementById('accountEmail').textContent = '';
   document.getElementById('authPassword').value = '';
   document.getElementById('authEmail').value = clearEmail ? '' : previousEmail;
   setAuthFeedback(clearEmail ? 'Agora entre com outro usuário.' : 'Você saiu da sua conta.');
