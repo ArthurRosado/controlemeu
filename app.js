@@ -75,6 +75,9 @@ const initialData = {
 };
 
 let state;
+let cloudUser = null;
+let cloudSaveTimer = null;
+let cloudSaveQueue = Promise.resolve();
 
 try {
   const savedState = localStorage.getItem('meuDinheiroPersonalizado');
@@ -360,13 +363,204 @@ function saveState() {
     if (badge) badge.textContent = 'Não foi possível salvar';
   }
 
+  if (cloudUser) {
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(() => {
+      persistCloudState();
+    }, 350);
+  }
+
   render();
   const savedBadge = document.getElementById('saveStatus');
   if (savedBadge) {
-    savedBadge.textContent = storageSaved ? 'Salvo neste navegador' : 'Falha ao salvar neste navegador';
-    savedBadge.classList.remove('saving');
+    savedBadge.textContent = storageSaved
+      ? (cloudUser ? 'Aguardando sincronização…' : 'Salvo neste navegador')
+      : 'Falha ao salvar neste navegador';
+    savedBadge.classList.toggle('saving', Boolean(cloudUser && storageSaved));
   }
   showBudgetToast(newBudgetAlerts);
+}
+
+function setAuthFeedback(message, isError = false) {
+  const feedback = document.getElementById('authFeedback');
+  feedback.textContent = message;
+  feedback.dataset.error = String(isError);
+}
+
+function hasMeaningfulLocalState(candidate) {
+  return Boolean(candidate?.setupComplete
+    || candidate?.name
+    || candidate?.movements?.length
+    || candidate?.debts?.length
+    || candidate?.services?.length
+    || candidate?.creditCards?.length
+    || candidate?.goalDeposits?.length
+    || candidate?.goals?.items?.length);
+}
+
+function prepareCloudState(data) {
+  const next = { ...structuredClone(initialData), ...(data && typeof data === 'object' ? data : {}) };
+  next.goals = next.goals && typeof next.goals === 'object' ? next.goals : { items: [] };
+  next.goals.items = Array.isArray(next.goals.items) ? next.goals.items : [];
+  next.goalDeposits = Array.isArray(next.goalDeposits) ? next.goalDeposits : [];
+  next.navigation = { ...structuredClone(initialData.navigation), ...(next.navigation || {}) };
+  next.budgetSettings = { ...structuredClone(initialData.budgetSettings), ...(next.budgetSettings || {}) };
+  state = FinanceCore.migrateState(next);
+}
+
+function updateCloudSaveStatus(message, failed = false) {
+  const badge = document.getElementById('saveStatus');
+  if (!badge) return;
+  badge.textContent = message;
+  badge.classList.toggle('saving', message === 'Salvando na nuvem…');
+  badge.classList.toggle('save-error', failed);
+}
+
+function persistCloudState() {
+  if (!cloudUser) return Promise.resolve();
+  const snapshot = structuredClone(state);
+  updateCloudSaveStatus('Salvando na nuvem…');
+  cloudSaveQueue = cloudSaveQueue.catch(() => {}).then(async () => {
+    if (!cloudUser) return;
+    const { error } = await supabaseClient
+      .from('user_app_state')
+      .upsert({
+        user_id: cloudUser.id,
+        data: snapshot,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+    if (error) throw error;
+  }).then(() => {
+    updateCloudSaveStatus('Salvo na nuvem');
+    return true;
+  }).catch((error) => {
+    console.error('Falha ao salvar os dados na nuvem:', error);
+    updateCloudSaveStatus('Falha ao salvar na nuvem', true);
+    return false;
+  });
+  return cloudSaveQueue;
+}
+
+function showAuthenticatedApp() {
+  document.getElementById('authGate').hidden = true;
+  document.querySelector('.shell').classList.remove('app-locked');
+  document.getElementById('accountEmail').textContent = cloudUser?.email || '';
+  document.getElementById('accountEmail').title = cloudUser?.email || '';
+  const welcomeScreen = document.getElementById('welcomeScreen');
+  const nameInput = document.getElementById('userName');
+  if (!state.setupComplete) {
+    welcomeScreen.hidden = false;
+    nameInput.value = state.name || '';
+  } else {
+    welcomeScreen.hidden = true;
+    nameInput.value = state.name || '';
+    document.getElementById('goalName').value = state.goals.items[0]?.name || '';
+  }
+  render();
+  if (state.setupComplete && !state.introCompleted) openSiteIntroduction();
+}
+
+async function activateCloudSession(user) {
+  setAuthFeedback('Carregando seus dados…');
+  const { data: record, error } = await supabaseClient
+    .from('user_app_state')
+    .select('data')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (error) {
+    setAuthFeedback(`Não consegui carregar seus dados: ${error.message}`, true);
+    return;
+  }
+
+  cloudUser = user;
+  if (record?.data) {
+    prepareCloudState(record.data);
+    updateCloudSaveStatus('Salvo na nuvem');
+  } else {
+    if (!hasMeaningfulLocalState(state)) state = structuredClone(initialData);
+    else if (!window.confirm('Encontrei dados salvos neste navegador. Deseja importar esses dados para esta conta?')) {
+      state = structuredClone(initialData);
+    }
+    FinanceCore.migrateState(state);
+    await persistCloudState();
+  }
+  try {
+    localStorage.setItem('meuDinheiroPersonalizado', JSON.stringify(state));
+  } catch (error) {
+    console.warn('Não foi possível manter uma cópia local dos dados.', error);
+  }
+  setAuthFeedback('');
+  showAuthenticatedApp();
+}
+
+async function submitAuth(mode) {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const submit = document.getElementById('authSubmit');
+  const signup = document.getElementById('authSignup');
+  submit.disabled = true;
+  signup.disabled = true;
+  setAuthFeedback(mode === 'signup' ? 'Criando sua conta…' : 'Entrando…');
+  try {
+    const result = mode === 'signup'
+      ? await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}` }
+      })
+      : await supabaseClient.auth.signInWithPassword({ email, password });
+    if (result.error) throw result.error;
+    if (!result.data.session || !result.data.user) {
+      setAuthFeedback('Conta criada. Confirme seu e-mail e depois entre no ControleMeu.');
+      return;
+    }
+    await activateCloudSession(result.data.user);
+  } catch (error) {
+    setAuthFeedback(error.message || 'Não foi possível acessar sua conta.', true);
+  } finally {
+    submit.disabled = false;
+    signup.disabled = false;
+  }
+}
+
+document.getElementById('authForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitAuth('signin');
+});
+document.getElementById('authSignup').addEventListener('click', () => submitAuth('signup'));
+document.getElementById('signOutButton').addEventListener('click', async () => {
+  clearTimeout(cloudSaveTimer);
+  await persistCloudState();
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    updateCloudSaveStatus('Não foi possível sair', true);
+    return;
+  }
+  cloudUser = null;
+  state = structuredClone(initialData);
+  try { localStorage.removeItem('meuDinheiroPersonalizado'); } catch (storageError) { /* sessão remota continua encerrada */ }
+  document.getElementById('authGate').hidden = false;
+  document.querySelector('.shell').classList.add('app-locked');
+  document.getElementById('accountEmail').textContent = '';
+  document.getElementById('authPassword').value = '';
+  setAuthFeedback('Você saiu da sua conta.');
+});
+
+async function startCloudApp() {
+  document.querySelector('.shell').classList.add('app-locked');
+  document.getElementById('authGate').hidden = false;
+  setAuthFeedback('Verificando sua sessão…');
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (data.session?.user) {
+      await activateCloudSession(data.session.user);
+    } else {
+      setAuthFeedback('Entre na sua conta ou crie uma nova.');
+    }
+  } catch (error) {
+    setAuthFeedback(`Não consegui conectar ao Supabase: ${error.message}`, true);
+  }
 }
 
 // Botões para adicionar e remover linhas
@@ -809,14 +1003,4 @@ document.querySelectorAll('#welcomeScreen input').forEach((input) => {
     if (event.key === 'Enter' && input.type !== 'number') openDashboard();
   });
 });
-if (!state.setupComplete) {
-  welcomeScreen.hidden = false;
-  document.querySelector('.shell').classList.add('app-locked');
-  nameInput.value = state.name || '';
-} else {
-  nameInput.value = state.name;
-  document.getElementById('goalName').value = state.goals.items[0]?.name || '';
-}
-
-render();
-if (state.setupComplete && !state.introCompleted) openSiteIntroduction();
+startCloudApp();

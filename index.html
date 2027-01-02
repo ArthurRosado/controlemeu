@@ -9,6 +9,24 @@
     <link rel="stylesheet" href="styles.css?v=site-intro-20261231">
   </head>
   <body>
+    <section class="auth-gate" id="authGate" aria-labelledby="authTitle" hidden>
+      <div class="auth-panel">
+        <div class="brandicon" aria-hidden="true">$</div>
+        <span class="auth-kicker">ControleMeu</span>
+        <h1 id="authTitle">Acesse seu espaço financeiro</h1>
+        <p>Entre ou crie sua conta para guardar seus dados e acessá-los em outros aparelhos.</p>
+        <form id="authForm">
+          <label for="authEmail">E-mail</label>
+          <input id="authEmail" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+          <label for="authPassword">Senha</label>
+          <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Pelo menos 6 caracteres">
+          <p class="auth-feedback" id="authFeedback" role="status" aria-live="polite"></p>
+          <button class="primary" id="authSubmit" type="submit">Entrar</button>
+          <button class="secondary-button auth-signup" id="authSignup" type="button">Criar conta</button>
+        </form>
+        <small>Seus dados financeiros ficam associados à sua conta. Use uma senha que não compartilhe com outras pessoas.</small>
+      </div>
+    </section>
     <section class="welcome-screen" id="welcomeScreen" hidden aria-labelledby="welcomeTitle">
       <div class="welcome-panel">
         <div class="brandicon">$</div>
@@ -47,7 +65,7 @@
           <article class="site-intro-item"><span aria-hidden="true">▣</span><div><h3>Acompanhe seus cartões</h3><p>Registre compras, confira os limites e associe o pagamento da fatura a uma conta.</p></div></article>
           <article class="site-intro-item"><span aria-hidden="true">⚑</span><div><h3>Cuide dos seus objetivos</h3><p>Acompanhe metas, dívidas e outras informações para decidir o que fazer em seguida.</p></div></article>
         </div>
-        <p class="site-intro-note">Seus dados ficam salvos neste navegador. Você pode exportar um backup na aba Movimentos.</p>
+        <p class="site-intro-note">Seus dados ficam salvos na sua conta e sincronizados quando você está conectado. Você também pode exportar um backup na aba Movimentos.</p>
         <div class="site-intro-actions"><button class="secondary-button" id="siteIntroMovements" type="button">Ver movimentos</button><button class="primary" id="siteIntroDone" type="button">Entendi, abrir meu painel</button></div>
       </div>
     </dialog>
@@ -159,8 +177,10 @@
               </span>
             </button>
             <span class="save-status" id="saveStatus">
-              Salvo neste navegador
+              Conectando à sua conta…
             </span>
+            <span class="account-email" id="accountEmail"></span>
+            <button class="secondary-button account-signout" id="signOutButton" type="button">Sair</button>
             <span class="today">
               Seu espaço financeiro
             </span>
@@ -800,6 +820,8 @@
     <dialog class="transaction-modal" id="creditCardPaymentModal" aria-labelledby="creditCardPaymentTitle"><form class="transaction-form" id="creditCardPaymentForm"><div class="modal-heading"><div><span class="modal-kicker">Pagamento de fatura</span><h2 id="creditCardPaymentTitle">Registrar pagamento</h2></div><button type="button" class="modal-close" data-close-dialog="creditCardPaymentModal" aria-label="Fechar">×</button></div><p id="creditCardPaymentSummary"></p><label>Conta de saída<select name="accountId" id="creditCardPaymentAccount" required></select></label><p class="movement-form-feedback" id="creditCardPaymentFeedback" role="alert"></p><div class="modal-actions"><button class="secondary-button" type="button" data-close-dialog="creditCardPaymentModal">Cancelar</button><button class="primary" type="submit">Registrar pagamento</button></div></form></dialog>
     <button class="movement-undo-toast" id="movementUndoToast" type="button" hidden></button>
     <button class="budget-toast" id="budgetToast" type="button" aria-live="assertive" hidden></button>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js" defer></script>
     <script src="finance-core.js" defer>
     </script>
     <script src="budget.js" defer>
@@ -812,4 +834,3 @@
     </script>
   </body>
 </html>
-

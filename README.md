@@ -24,7 +24,7 @@ Adicione categorias com limites, altere seus nomes e valores ou exclua as que n�
 
 Os alertas padrão são emitidos em 50%, 80% e 100% do limite, além de um aviso quando o limite é ultrapassado. Em **Alertas de orçamento**, você pode mudar os percentuais, desativar os avisos na tela e escolher se o histórico recente aparece no **Início**. Cada categoria também pode desativar alertas ou usar percentuais próprios. O sistema registra os níveis já avisados para evitar repetição; ao alterar os limites ou percentuais, os níveis ficam disponíveis novamente.
 
-O planejamento e o histórico de alertas são salvos junto aos dados existentes no `localStorage` deste navegador.
+O planejamento e o histórico de alertas são salvos na conta autenticada e sincronizados entre dispositivos.
 
 O gráfico de pizza **Gastos por categoria** resume as despesas do mês selecionado. Ele agrupa categorias ignorando diferenças de maiúsculas, minúsculas e acentos e atualiza quando um movimento é incluído, alterado ou removido.
 
@@ -36,22 +36,22 @@ A aba **Movimentos** reúne receitas, despesas e transferências por mês, com f
 
 Contas têm saldo inicial e o saldo disponível considera apenas lançamentos liquidados; pendências entram na projeção. Transferências atualizam as duas contas sem alterar receitas ou despesas. Ao pagar uma fatura, escolha a conta de saída: o sistema registra o débito bancário e o exclui de despesas e do orçamento, pois as compras já foram contabilizadas uma vez.
 
-As exportações consideram os filtros atuais. CSV e OFX podem ser importados com prévia e detecção de duplicidades; o backup JSON inclui todos os dados que estão no navegador. A restauração substitui os dados locais atuais. O armazenamento continua sendo o `localStorage` deste navegador, sem sincronização entre dispositivos.
+As exportações consideram os filtros atuais. CSV e OFX podem ser importados com prévia e detecção de duplicidades; o backup JSON inclui todos os dados da conta. A restauração substitui os dados atuais.
 
 Os valores de movimentações são normalizados em centavos inteiros e os registros antigos recebem identificadores e status durante a migração automática. Testes de regras financeiras podem ser executados com `node --test tests/finance-core.test.js`.
 
 Limitações atuais: comprovantes não são anexados porque o projeto não tem armazenamento de arquivos; os lançamentos parcelados são mensais e as faturas usam o mês da compra, sem cálculo de ciclo de fechamento. A importação aceita colunas CSV reconhecíveis e OFX padrão, sem editor de mapeamento de colunas.
 
-1. Abra o site pelo [GitHub Pages](https://arthurrosado.github.io/controlemeu/) ou abra `index.html` localmente em um navegador atualizado.
-2. Na primeira abertura, preencha a configuração inicial e selecione **Começar**.
+1. Abra o site pelo [GitHub Pages](https://arthurrosado.github.io/controlemeu/) ou use um servidor HTTP local.
+2. Entre ou crie uma conta. Na primeira abertura da conta, preencha a configuração inicial e selecione **Começar**.
 3. Use as abas para registrar ou editar seus dados.
 4. Personalize os nomes, a visibilidade e a ordem das abas na página **Personalizar**.
 
-As alterações são salvas automaticamente no navegador.
+É necessário entrar ou criar uma conta com e-mail e senha. Os dados financeiros são salvos automaticamente na conta e sincronizados entre dispositivos; o navegador mantém uma cópia local para agilizar o uso. Ao entrar pela primeira vez em um navegador com dados antigos, o aplicativo pergunta se deseja importá-los para a conta.
 
 ## Armazenamento e privacidade
 
-O nome, os objetivos, as preferências de navegação e os dados financeiros ficam no armazenamento local do navegador (`localStorage`). O tema também é salvo localmente. O aplicativo não sincroniza informações entre navegadores ou aparelhos. Ao abrir o site em um celular, será necessário preencher os dados nesse navegador; os dados cadastrados no computador não aparecem automaticamente.
+Os dados financeiros ficam associados ao usuário autenticado no Supabase, com políticas de Row Level Security por conta. O navegador mantém uma cópia local dos dados da sessão. O tema continua salvo localmente. A chave publishable do Supabase pode aparecer no código do site; nunca coloque uma chave secret ou service role no navegador.
 
 ## Tecnologias
 
